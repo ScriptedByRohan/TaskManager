@@ -26,4 +26,24 @@ export const sendVerificationEmail = async (email, otp) => {
     });
 };
 
+
+export const sendTaskReminder = async (email, task) => {
+    await transporter.sendMail({
+        from: process.env.EMAIL_USER,
+        to: email,
+        subject: `Task Reminder: ${task.title}`,
+        text: `Hello,
+
+Your task "${task.title}" is approaching its deadline.
+
+Deadline: ${new Date(task.dueAt).toLocaleString("en-IN", {
+            timeZone: "Asia/Kolkata"
+        })}
+
+Please complete your task on time.
+
+Task Manager`
+    });
+};
+
 export default transporter;

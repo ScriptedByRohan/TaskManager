@@ -1,0 +1,368 @@
+import Task from "../models/Task.js";
+
+
+const addTaskTimeInfo = (task) => {
+    const remainingMs = new Date(task.dueAt).getTime() - Date.now();
+
+    return {
+        ...task.toObject(),
+        remainingMs: Math.max(remainingMs, 0),
+        isOverdue: remainingMs < 0 && task.status !== "completed"
+    };
+};
+
+// CREATE TASK
+export const createTask = async (req, res) => {
+    try {
+        const { title, description, priority, dueAt } = req.body;
+
+        if (!title || !dueAt) {
+            return res.status(400).json({
+                success: false,
+                message: "Title and deadline are required"
+            });
+        }
+
+        const deadline = new Date(dueAt);
+
+        if (isNaN(deadline.getTime()) || deadline <= new Date()) {
+            return res.status(400).json({
+                success: false,
+                message: "Deadline must be a valid future date"
+            });
+        }
+
+        const task = await Task.create({
+            user: req.user._id,
+            title,
+            description,
+            priority,
+            dueAt: deadline
+        });
+
+        res.status(201).json({
+            success: true,
+            message: "Task created successfully",
+            task
+        });
+
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "A task with this deadline and priority already exists"
+            });
+        }
+
+        res.status(500).json({
+            success: false,
+            message: "Failed to create task"
+        });
+    }
+};
+
+// GET ALL USER TASKS
+export const getTasks = async (req, res) => {
+    try {
+        const tasks = await Task.find({
+            user: req.user._id
+        }).sort({ dueAt: 1 });
+
+        res.status(200).json({
+            success: true,
+            count: tasks.length,
+            tasks
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Failed to fetch tasks"
+        });
+    }
+};
+
+
+export const updateTask = async (req, res) => {
+    try {
+        const { title, description, priority, status, dueAt } = req.body;
+
+        const task = await Task.findOne({
+            _id: req.params.id,
+            user: req.user._id
+        });
+
+        if (!task) {
+            return res.status(404).json({
+                success: false,
+                message: "Task not found"
+            });
+        }
+
+        if (title !== undefined) task.title = title;
+        if (description !== undefined) task.description = description;
+        if (priority !== undefined) task.priority = priority;
+        if (status !== undefined) task.status = status;
+
+        if (dueAt !== undefined) {
+            const deadline = new Date(dueAt);
+
+            if (isNaN(deadline.getTime()) || deadline <= new Date()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Deadline must be a valid future date"
+                });
+            }
+
+            task.dueAt = deadline;
+        }
+
+        if (task.isModified("status") && task.status === "completed") {
+            task.reminderSent = true;
+        }
+
+        if (task.isModified("dueAt")) {
+            task.reminderSent = false;
+        }
+
+        await task.save();
+
+        res.status(200).json({
+            success: true,
+            message: "Task updated successfully",
+            task
+        });
+
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "A task with this deadline and priority already exists"
+            });
+        }
+
+        res.status(500).json({
+            success: false,
+            message: "Failed to update task"
+        });
+    }
+};
+
+
+export const deleteTask = async (req, res) => {
+    try {
+        const task = await Task.findOneAndDelete({
+            _id: req.params.id,
+            user: req.user._id
+        });
+
+        if (!task) {
+            return res.status(404).json({
+                success: false,
+                message: "Task not found"
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Task deleted successfully"
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Failed to delete task"
+        });
+    }
+};
+
+
+export const completeTask = async (req, res) => {
+    try {
+        const task = await Task.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                user: req.user._id
+            },
+            {
+                status: "completed",
+                reminderSent: true
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!task) {
+            return res.status(404).json({
+                success: false,
+                message: "Task not found"
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Task completed successfully",
+            task
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Failed to complete task"
+        });
+    }
+};
+
+
+export const getTaskStats = async (req, res) => {
+    try {
+        const userId = req.user._id;
+        const now = new Date();
+
+        const [total, pending, inProgress, completed, overdue] =
+            await Promise.all([
+                Task.countDocuments({ user: userId }),
+
+                Task.countDocuments({
+                    user: userId,
+                    status: "pending"
+                }),
+
+                Task.countDocuments({
+                    user: userId,
+                    status: "in-progress"
+                }),
+
+                Task.countDocuments({
+                    user: userId,
+                    status: "completed"
+                }),
+
+                Task.countDocuments({
+                    user: userId,
+                    status: { $ne: "completed" },
+                    dueAt: { $lt: now }
+                })
+            ]);
+
+        res.status(200).json({
+            success: true,
+            stats: {
+                total,
+                pending,
+                inProgress,
+                completed,
+                overdue
+            }
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Failed to fetch dashboard statistics"
+        });
+    }
+};
+
+
+export const filterTasks = async (req, res) => {
+    try {
+        const { status, priority, search } = req.query;
+
+        const filter = {
+            user: req.user._id
+        };
+
+        if (status) {
+            if (!["pending", "in-progress", "completed"].includes(status)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid status"
+                });
+            }
+
+            filter.status = status;
+        }
+
+        if (priority) {
+            if (!["low", "medium", "high"].includes(priority)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid priority"
+                });
+            }
+
+            filter.priority = priority;
+        }
+
+        if (search) {
+            filter.title = {
+                $regex: search,
+                $options: "i"
+            };
+        }
+
+        const tasks = await Task.find(filter).sort({ dueAt: 1 });
+
+        res.status(200).json({
+            success: true,
+            count: tasks.length,
+            tasks
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Failed to filter tasks"
+        });
+    }
+};
+
+
+export const uploadTaskAttachments = async (req, res) => {
+    try {
+        const task = await Task.findOne({
+            _id: req.params.id,
+            user: req.user._id
+        });
+
+        if (!task) {
+            return res.status(404).json({
+                success: false,
+                message: "Task not found"
+            });
+        }
+
+        if (!req.files || req.files.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "No files uploaded"
+            });
+        }
+
+        const attachments = req.files.map(file => ({
+            filename: file.filename,
+            originalName: file.originalname,
+            path: file.path,
+            mimetype: file.mimetype,
+            size: file.size
+        }));
+
+        task.attachments.push(...attachments);
+        await task.save();
+
+        res.status(200).json({
+            success: true,
+            message: "Attachments uploaded successfully",
+            attachments: task.attachments
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Attachment upload failed"
+        });
+    }
+};
