@@ -52,7 +52,7 @@ body::after {
 }
 
 /* 4. Big dashed ring slowly rotating behind the content */
-.container::after {
+/* .container::after {
     content: "";
     position: fixed;
     top: 50%;
@@ -60,15 +60,15 @@ body::after {
     width: min(75vw, 640px);
     aspect-ratio: 1;
     border-radius: 50%;
-    border: 1.5px dashed rgba(239, 35, 60, 0.28);
-    pointer-events: none;
+    border: 1.5px dashed rgb(0, 0, 0);
+    pointer-events: none; 
     z-index: -1;
     animation: spinRing 45s linear infinite;
 }
 @keyframes spinRing {
     from { transform: translate(-50%, -50%) rotate(0deg); }
     to   { transform: translate(-50%, -50%) rotate(360deg); }
-}
+} */
 
 /* ---------- Content entrance + glow ---------- */
 

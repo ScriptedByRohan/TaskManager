@@ -1,4 +1,3 @@
-
 const showMessage = (message, type = "error") => {
     const element = document.getElementById("message");
     if (!element) return;

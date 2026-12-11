@@ -4,7 +4,7 @@ import { sendTaskReminder } from "./emailService.js";
 const checkTaskReminders = async () => {
     try {
         const now = new Date();
-        const oneHourLater = new Date(now.getTime() + 60 * 60 * 1000);
+        const oneHourLater = new Date(now.getTime() + 5 * 60 * 1000); //5 minutes later
 
         const tasks = await Task.find({
             status: { $ne: "completed" },
@@ -14,7 +14,6 @@ const checkTaskReminders = async () => {
                 $lte: oneHourLater
             }
         }).populate("user", "email");
-
         for (const task of tasks) {
             if (!task.user?.email) continue;
 

@@ -1,3 +1,5 @@
+//server.js is used to start evrything 
+
 import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
 import connectDB from "./src/config/db.js";
