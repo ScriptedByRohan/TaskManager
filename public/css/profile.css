@@ -1,3 +1,103 @@
+/* ---------- Background motion ---------- */
+
+/* 1. Grid slowly drifts */
+body::before {
+    animation: gridDrift 12s linear infinite;
+}
+@keyframes gridDrift {
+    from { background-position: 0 0; }
+    to   { background-position: 48px 48px; }
+}
+
+/* 2. Soft red glow floating top-left */
+body::after {
+    content: "";
+    position: fixed;
+    top: -100px;
+    left: -100px;
+    width: 460px;
+    height: 460px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(229, 71, 90), transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+    z-index: -1;
+    animation: floatRed 16s ease-in-out infinite alternate;
+}
+@keyframes floatRed {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(35vw, 20vh) scale(1.25); }
+    100% { transform: translate(10vw, 55vh) scale(0.9); }
+}
+
+/* 3. Slate glow floating bottom-right */
+.container::before {
+    content: "";
+    position: fixed;
+    bottom: -120px;
+    right: -120px;
+    width: 520px;
+    height: 520px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(100, 116, 139, 0.28), transparent 70%);
+    filter: blur(50px);
+    pointer-events: none;
+    z-index: -1;
+    animation: floatSlate 20s ease-in-out infinite alternate;
+}
+@keyframes floatSlate {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(-30vw, -25vh) scale(1.2); }
+    100% { transform: translate(-8vw, -50vh) scale(0.95); }
+}
+
+/* 4. Big dashed ring slowly rotating behind the content */
+.container::after {
+    content: "";
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: min(75vw, 640px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(239, 35, 60, 0.28);
+    pointer-events: none;
+    z-index: -1;
+    animation: spinRing 45s linear infinite;
+}
+@keyframes spinRing {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* ---------- Content entrance + glow ---------- */
+
+h1, p, button {
+    animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+h1     { animation-delay: 0.1s; }
+p      { animation-delay: 0.3s; }
+button { animation-delay: 0.5s; }
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.red {
+    animation: redGlow 2.5s ease-in-out infinite alternate;
+}
+@keyframes redGlow {
+    from { text-shadow: 0 0 0 rgba(239, 35, 60, 0); }
+    to   { text-shadow: 0 0 22px rgba(239, 35, 60, 0.55); }
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+    }
+}
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
 
 * {
@@ -101,12 +201,8 @@ body {
     font-weight: 600;
 }
 
-.avatar-controls input {
-    display: block;
-    max-width: 100%;
-    margin-top: 14px;
-    font-family: inherit;
-    font-size: 0.8rem;
+.avatar-controls input[type="file"] {
+    display: none;
 }
 
 .avatar-buttons {
@@ -210,7 +306,36 @@ button:disabled {
 .message.error {
     color: #be123c;
 }
+.avatar-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
 
+.avatar-buttons button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+}
+
+#chooseAvatarButton {
+    background: #f1f3f6;
+    color: #252b3a;
+}
+
+#uploadAvatarButton {
+    background: #e92343;
+    color: white;
+}
+
+#removeAvatarButton {
+    background: #f1f3f6;
+    color: #252b3a;
+}
 @media (max-width: 600px) {
     .profile-page {
         padding: 25px 16px 50px;
@@ -228,5 +353,217 @@ button:disabled {
     .avatar-section {
         align-items: flex-start;
         flex-direction: column;
+    }
+}
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #f8f9fa;
+    color: #0f172a;
+    font-family: "Montserrat", sans-serif;
+    line-height: 1.5;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Subtle fading background grid */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(circle at top center, black 30%, transparent 85%);
+    -webkit-mask-image: radial-gradient(circle at top center, black 30%, transparent 85%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Keep buttons and labels from being accidentally highlighted */
+button,
+.back-link,
+label {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 36px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(6px);
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px -16px rgba(15, 23, 42, 0.12);
+}
+
+.back-link {
+    display: inline-block;
+    color: #64748b;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.back-link:hover {
+    color: #0f172a;
+    transform: translateX(-2px);
+}
+
+.auth-card h1 {
+    font-family: "Montserrat", sans-serif;
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    margin-top: 20px;
+}
+
+.red {
+    color: #ef233c;
+}
+
+.subtitle {
+    color: #64748b;
+    font-size: 0.875rem;
+    margin: 8px 0 24px;
+    line-height: 1.6;
+}
+
+.auth-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.auth-card label {
+    color: #0f172a;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: "Montserrat", sans-serif;
+    font-size: 0.875rem;
+    outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.auth-card input:focus {
+    border-color: #ef233c;
+    box-shadow: 0 0 0 3px rgba(239, 35, 60, 0.12);
+}
+
+.auth-card button {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 999px;
+    background: #ef233c;
+    color: #ffffff;
+    font-family: "Montserrat", sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 12px;
+    box-shadow: 0 6px 16px -4px rgba(239, 35, 60, 0.32);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.auth-card button:hover {
+    background: #d90429;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px -4px rgba(239, 35, 60, 0.4);
+}
+
+.auth-card button:active {
+    transform: translateY(0);
+}
+
+.auth-card button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.auth-card .secondary-button {
+    width: 100%;
+    background: #0f172a;
+    color: #ffffff;
+    margin-top: 10px;
+    box-shadow: none;
+}
+
+.auth-card .secondary-button:hover {
+    background: #1e293b;
+    box-shadow: none;
+}
+
+.auth-footer {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.auth-footer a {
+    color: #ef233c;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+#message {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    margin-top: 4px;
+}
+
+.message-error {
+    color: #be123c;
+    font-weight: 500;
+}
+
+.message-success {
+    color: #15803d;
+    font-weight: 500;
+}
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 28px 20px;
+        border-radius: 14px;
+    }
+
+    .auth-card h1 {
+        font-size: 1.5rem;
     }
 }

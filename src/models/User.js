@@ -49,7 +49,21 @@ const userSchema = new mongoose.Schema(
         avatar: {
             type: String,
             default: null
-        }
+        },
+        resetPasswordOtpHash: {
+            type: String,
+            select: false
+        },
+
+        resetPasswordOtpExpires: {
+            type: Date,
+            select: false
+        },
+
+        resetPasswordVerifiedUntil: {
+            type: Date,
+            select: false
+        },
     },
     {
         timestamps: true

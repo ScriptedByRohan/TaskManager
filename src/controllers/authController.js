@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken"; 
 import crypto from "crypto";
 import User from "../models/User.js";
-import { sendVerificationEmail } from "../service/emailService.js";
+import { sendVerificationEmail,sendPasswordResetEmail } from "../service/emailService.js";
 
 
 export const registerUser = async (req, res) => {
@@ -251,5 +251,196 @@ export const logoutUser = (req, res) => {
         message: "Logged out successfully"
     });
 };
+// Request password reset OTP
+export const forgotPassword = async (req, res) => {
+    try {
+        const email = req.body.email?.toLowerCase().trim();
+
+        if (!email) {
+            return res.status(400).json({
+                success: false,
+                message: "Email is required"
+            });
+        }
+
+        const user = await User.findOne({ email });
+
+        // Generic response prevents revealing whether an account exists
+        const response = {
+            success: true,
+            message: "If a verified account exists, a password reset OTP will be sent."
+        };
+
+        if (!user || !user.isVerified) {
+            return res.status(200).json(response);
+        }
+
+        const otp = crypto.randomInt(100000, 1000000).toString();
+
+        const otpHash = crypto
+            .createHash("sha256")
+            .update(otp)
+            .digest("hex");
+
+        user.resetPasswordOtpHash = otpHash;
+        user.resetPasswordOtpExpires = new Date(Date.now() + 10 * 60 * 1000);
+        user.resetPasswordVerifiedUntil = undefined;
+
+        await user.save();
+
+        try {
+            await sendPasswordResetEmail(email, otp);
+        } catch (emailError) {
+            user.resetPasswordOtpHash = undefined;
+            user.resetPasswordOtpExpires = undefined;
+            await user.save();
+            throw emailError;
+        }
+
+        return res.status(200).json(response);
+
+    } catch (error) {
+        console.error("Forgot password error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to process password reset request"
+        });
+    }
+};
+
+
+// Verify password reset OTP
+export const verifyResetOTP = async (req, res) => {
+    try {
+        const email = req.body.email?.toLowerCase().trim();
+        const { otp } = req.body;
+
+        if (!email || !/^\d{6}$/.test(otp || "")) {
+            return res.status(400).json({
+                success: false,
+                message: "Valid email and six-digit OTP are required"
+            });
+        }
+
+        const user = await User.findOne({ email }).select(
+            "+resetPasswordOtpHash +resetPasswordOtpExpires"
+        );
+
+        if (!user || !user.resetPasswordOtpHash ||
+            !user.resetPasswordOtpExpires ||
+            user.resetPasswordOtpExpires < Date.now()) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid or expired OTP"
+            });
+        }
+
+        const submittedHash = crypto
+            .createHash("sha256")
+            .update(otp)
+            .digest("hex");
+
+        const storedBuffer = Buffer.from(user.resetPasswordOtpHash, "hex");
+        const submittedBuffer = Buffer.from(submittedHash, "hex");
+
+        if (
+            storedBuffer.length !== submittedBuffer.length ||
+            !crypto.timingSafeEqual(storedBuffer, submittedBuffer)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid or expired OTP"
+            });
+        }
+
+        // OTP is now consumed. Allow password reset for 10 minutes.
+        user.resetPasswordOtpHash = undefined;
+        user.resetPasswordOtpExpires = undefined;
+        user.resetPasswordVerifiedUntil = new Date(Date.now() + 10 * 60 * 1000);
+
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "OTP verified. You can now reset your password."
+        });
+
+    } catch (error) {
+        console.error("Reset OTP verification error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "OTP verification failed"
+        });
+    }
+};
+
+
+// Set new password
+export const resetPassword = async (req, res) => {
+    try {
+        const email = req.body.email?.toLowerCase().trim();
+        const { password, confirmPassword } = req.body;
+
+        if (!email || !password || !confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required"
+            });
+        }
+
+        if (password.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 8 characters"
+            });
+        }
+
+        if (password !== confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Passwords do not match"
+            });
+        }
+
+        const user = await User.findOne({ email }).select(
+            "+password +resetPasswordVerifiedUntil"
+        );
+
+        if (
+            !user ||
+            !user.resetPasswordVerifiedUntil ||
+            user.resetPasswordVerifiedUntil < Date.now()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Password reset session expired. Please request a new OTP."
+            });
+        }
+
+        user.password = password;
+
+        // Clear reset authorization after use
+        user.resetPasswordVerifiedUntil = undefined;
+
+        // The User model's pre-save hook hashes the new password.
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Password reset successful. Please log in with your new password."
+        });
+
+    } catch (error) {
+        console.error("Password reset error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Password reset failed"
+        });
+    }
+};
+
 
 

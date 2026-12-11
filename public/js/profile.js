@@ -2,6 +2,7 @@ const profileAvatar = document.getElementById("profileAvatar");
 const avatarFallback = document.getElementById("avatarFallback");
 const avatarInput = document.getElementById("avatarInput");
 
+
 const uploadAvatarButton = document.getElementById("uploadAvatarButton");
 const removeAvatarButton = document.getElementById("removeAvatarButton");
 
@@ -9,6 +10,11 @@ const avatarMessage = document.getElementById("avatarMessage");
 const profileMessage = document.getElementById("profileMessage");
 
 const profileForm = document.getElementById("profileForm");
+const chooseAvatarButton = document.getElementById("chooseAvatarButton");
+
+chooseAvatarButton.addEventListener("click", () => {
+    avatarInput.click();
+});
 
 let selectedAvatar = null;
 let previewUrl = null;

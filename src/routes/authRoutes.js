@@ -1,8 +1,16 @@
 import express from "express";
 import rateLimit from "express-rate-limit";
 import { body } from "express-validator";
-import {loginUser,logoutUser,verifyOTP,resendOTP,registerUser} from "../controllers/authController.js";
-import { protect } from "../middleware/authMiddleware.js";
+import {
+    loginUser,
+    logoutUser,
+    verifyOTP,
+    resendOTP,
+    registerUser,
+    forgotPassword,
+    verifyResetOTP,
+    resetPassword
+} from "../controllers/authController.js";import { protect } from "../middleware/authMiddleware.js";
 import { validateRequest } from "../middleware/validate.js";
 
 const router = express.Router();
@@ -72,6 +80,26 @@ const loginLimiter = rateLimit({
     standardHeaders: true,
     legacyHeaders: false
 });
+const forgotPasswordLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 3,
+    standardHeaders: true,
+    legacyHeaders: false
+});
+
+const resetOtpLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false
+});
+
+const resetPasswordLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false
+});
 // LOGIN
 router.post("/login",loginLimiter,
     [
@@ -85,6 +113,61 @@ router.post("/login",loginLimiter,
     ],
     validateRequest,
     loginUser
+);
+// FORGOT PASSWORD - SEND OTP
+router.post(
+    "/forgot-password",
+    forgotPasswordLimiter,
+    [
+        body("email")
+            .trim()
+            .isEmail()
+            .withMessage("Enter a valid email")
+    ],
+    validateRequest,
+    forgotPassword
+);
+
+// VERIFY PASSWORD RESET OTP
+router.post(
+    "/verify-reset-otp",
+    resetOtpLimiter,
+    [
+        body("email")
+            .trim()
+            .isEmail()
+            .withMessage("Enter a valid email"),
+
+        body("otp")
+            .trim()
+            .isLength({ min: 6, max: 6 })
+            .isNumeric()
+            .withMessage("Enter a valid six-digit OTP")
+    ],
+    validateRequest,
+    verifyResetOTP
+);
+
+// RESET PASSWORD
+router.post(
+    "/reset-password",
+    resetPasswordLimiter,
+    [
+        body("email")
+            .trim()
+            .isEmail()
+            .withMessage("Enter a valid email"),
+
+        body("password")
+            .isLength({ min: 8 })
+            .withMessage("Password must contain at least 8 characters"),
+
+        body("confirmPassword")
+            .notEmpty()
+            .withMessage("Confirm your password")
+    ],
+    validateRequest,
+    resetPassword
 );
 // LOGOUT
 router.post("/logout", logoutUser);

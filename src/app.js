@@ -38,6 +38,9 @@ app.get("/profile", protect, (req, res) => {
 app.get("/login", (req, res) => {
     res.render("auth/login");
 });
+app.get("/forgot-password", (req, res) => {
+    res.render("auth/forgotPassword");
+});
 app.get("/register", (req, res) => {
     res.render("auth/register");
 });

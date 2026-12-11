@@ -187,3 +187,139 @@ if (logoutButton) {
         }
     });
 }
+
+const forgotPasswordForm = document.getElementById("forgotPasswordForm");
+const verifyResetForm = document.getElementById("verifyResetForm");
+const resetPasswordForm = document.getElementById("resetPasswordForm");
+
+if (forgotPasswordForm && verifyResetForm && resetPasswordForm) {
+    const resetMessage = document.getElementById("resetMessage");
+    const resetEmail = document.getElementById("resetEmail");
+
+    const showResetMessage = (message, type = "error") => {
+        resetMessage.textContent = message;
+        resetMessage.className = `message-${type}`;
+    };
+
+    let email = "";
+
+    // STEP 1: Send OTP
+    forgotPasswordForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        email = resetEmail.value.trim();
+
+        const button = forgotPasswordForm.querySelector("button");
+        button.disabled = true;
+        button.textContent = "Sending...";
+
+        try {
+            const response = await fetch("/api/auth/forgot-password", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Could not send OTP");
+            }
+
+            forgotPasswordForm.hidden = true;
+            verifyResetForm.hidden = false;
+
+            showResetMessage(result.message, "success");
+
+        } catch (error) {
+            showResetMessage(error.message);
+        } finally {
+            button.disabled = false;
+            button.textContent = "Send OTP";
+        }
+    });
+
+    // STEP 2: Verify OTP
+    verifyResetForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const otp = document.getElementById("resetOtp").value.trim();
+        const button = verifyResetForm.querySelector("button");
+
+        button.disabled = true;
+        button.textContent = "Verifying...";
+
+        try {
+            const response = await fetch("/api/auth/verify-reset-otp", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, otp })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "OTP verification failed");
+            }
+
+            verifyResetForm.hidden = true;
+            resetPasswordForm.hidden = false;
+
+            showResetMessage(result.message, "success");
+
+        } catch (error) {
+            showResetMessage(error.message);
+        } finally {
+            button.disabled = false;
+            button.textContent = "Verify OTP";
+        }
+    });
+
+    // STEP 3: Reset password
+    resetPasswordForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const password = document.getElementById("newPassword").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+        const button = resetPasswordForm.querySelector("button");
+
+        if (password !== confirmPassword) {
+            showResetMessage("Passwords do not match.");
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Resetting...";
+
+        try {
+            const response = await fetch("/api/auth/reset-password", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password, confirmPassword })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Password reset failed");
+            }
+
+            resetPasswordForm.hidden = true;
+
+            showResetMessage(
+                "Password reset successful! Redirecting to login...",
+                "success"
+            );
+
+            setTimeout(() => {
+                window.location.href = "/login";
+            }, 1500);
+
+        } catch (error) {
+            showResetMessage(error.message);
+        } finally {
+            button.disabled = false;
+            button.textContent = "Reset Password";
+        }
+    });
+}

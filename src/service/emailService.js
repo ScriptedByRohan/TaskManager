@@ -25,7 +25,25 @@ export const sendVerificationEmail = async (email, otp) => {
         `
     });
 };
+export const sendPasswordResetEmail = async (email, otp) => {
+    await transporter.sendMail({
+        from: process.env.EMAIL_USER,
+        to: email,
+        subject: "Task Manager - Password Reset",
 
+        html: `
+            <h2>Password Reset Request</h2>
+
+            <p>Your password reset OTP is:</p>
+
+            <h1>${otp}</h1>
+
+            <p>This code expires in 10 minutes.</p>
+
+            <p>If you did not request this, ignore this email.</p>
+        `
+    });
+};
 
 export const sendTaskReminder = async (email, task) => {
     await transporter.sendMail({

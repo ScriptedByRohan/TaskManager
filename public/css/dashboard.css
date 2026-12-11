@@ -1,3 +1,103 @@
+/* ---------- Background motion ---------- */
+
+/* 1. Grid slowly drifts */
+body::before {
+    animation: gridDrift 12s linear infinite;
+}
+@keyframes gridDrift {
+    from { background-position: 0 0; }
+    to   { background-position: 48px 48px; }
+}
+
+/* 2. Soft red glow floating top-left */
+body::after {
+    content: "";
+    position: fixed;
+    top: -100px;
+    left: -100px;
+    width: 460px;
+    height: 460px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(229, 71, 90), transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+    z-index: -1;
+    animation: floatRed 16s ease-in-out infinite alternate;
+}
+@keyframes floatRed {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(35vw, 20vh) scale(1.25); }
+    100% { transform: translate(10vw, 55vh) scale(0.9); }
+}
+
+/* 3. Slate glow floating bottom-right */
+.container::before {
+    content: "";
+    position: fixed;
+    bottom: -120px;
+    right: -120px;
+    width: 520px;
+    height: 520px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(100, 116, 139, 0.28), transparent 70%);
+    filter: blur(50px);
+    pointer-events: none;
+    z-index: -1;
+    animation: floatSlate 20s ease-in-out infinite alternate;
+}
+@keyframes floatSlate {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(-30vw, -25vh) scale(1.2); }
+    100% { transform: translate(-8vw, -50vh) scale(0.95); }
+}
+
+/* 4. Big dashed ring slowly rotating behind the content */
+.container::after {
+    content: "";
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: min(75vw, 640px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(239, 35, 60, 0.28);
+    pointer-events: none;
+    z-index: -1;
+    animation: spinRing 45s linear infinite;
+}
+@keyframes spinRing {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* ---------- Content entrance + glow ---------- */
+
+h1, p, button {
+    animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+h1     { animation-delay: 0.1s; }
+p      { animation-delay: 0.3s; }
+button { animation-delay: 0.5s; }
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.red {
+    animation: redGlow 2.5s ease-in-out infinite alternate;
+}
+@keyframes redGlow {
+    from { text-shadow: 0 0 0 rgba(239, 35, 60, 0); }
+    to   { text-shadow: 0 0 22px rgba(239, 35, 60, 0.55); }
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+    }
+}
 @import url('https://fonts.googleapis.com/css2?family=Bitcount+Grid+Double:wght@100..900&family=Montserrat:wght@400;500;600;700&display=swap');
 
 * {
