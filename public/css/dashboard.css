@@ -1,0 +1,291 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Bitcount+Grid+Double:wght@100..900&family=Montserrat:wght@100..900&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #f5f5f3;
+    color: #111;
+    font-family: "Montserrat", sans-serif;
+}
+
+.dashboard {
+    max-width: 1200px;
+    margin: auto;
+    padding: 40px 30px;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #ddd;
+}
+
+.dashboard-header h1 {
+    font-family: "Montserrat", sans-serif;
+    font-size: 34px;
+    font-weight: 450;
+}
+
+.dashboard-header p,
+.dashboard-welcome p,
+.tasks-section p {
+    color: #777;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+.red {
+    color: red;
+}
+
+button {
+    border: none;
+    background: red;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 30px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dashboard-welcome {
+    margin: 40px 0 30px;
+}
+
+.dashboard-welcome h2,
+.tasks-section h2 {
+    font-size: 21px;
+    font-weight: 600;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 15px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+}
+
+.stat-card span {
+    color: #777;
+    font-size: 12px;
+}
+
+.stat-card h3 {
+    font-size: 28px;
+    margin-top: 12px;
+}
+
+.tasks-section {
+    margin-top: 45px;
+    padding: 25px;
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+}
+
+@media (max-width: 800px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard {
+        padding: 25px 18px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 26px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* TASK SECTION */
+
+.tasks-section {
+    margin-top: 45px;
+}
+
+.tasks-heading {
+    margin-bottom: 22px;
+}
+
+.tasks-heading h2 {
+    font-size: 24px;
+}
+
+.task-filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.task-filters input,
+.task-filters select {
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    font-family: inherit;
+    min-width: 0;
+}
+
+.tasks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.task-card {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 22px;
+    min-width: 0;
+}
+
+.task-card-heading h3 {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.task-card > p {
+    color: #777;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 12px;
+}
+
+.task-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.priority-high {
+    background: #ffe6e6;
+    color: #c40000;
+}
+
+.priority-medium {
+    background: #fff1d6;
+    color: #986000;
+}
+
+.priority-low {
+    background: #e6f3e9;
+    color: #24733b;
+}
+
+.status-pending {
+    background: #eee;
+    color: #555;
+}
+
+.status-in-progress {
+    background: #e5edff;
+    color: #2453a6;
+}
+
+.status-completed {
+    background: #e6f3e9;
+    color: #24733b;
+}
+
+.task-card .task-deadline {
+    margin-top: 18px;
+    color: #555;
+}
+
+.task-card .task-remaining {
+    color: #333;
+    font-weight: 600;
+}
+
+.task-card .overdue-text {
+    color: #d00000;
+}
+
+.task-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.task-actions button {
+    padding: 9px 16px;
+    font-size: 12px;
+}
+
+.complete-button {
+    background: #171717;
+}
+
+.delete-button {
+    background: #e6e6e6;
+    color: #222;
+}
+
+.empty-message {
+    color: #777;
+    padding: 25px 0;
+}
+
+.message-error {
+    color: #d00000;
+    margin-bottom: 15px;
+}
+
+.message-success {
+    color: #16803c;
+    margin-bottom: 15px;
+}
+
+.create-task-button {
+    display: inline-block;
+    margin: 15px 0;
+    padding: 12px 20px;
+    background: #e63946;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+@media (max-width: 750px) {
+    .tasks-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .task-filters {
+        grid-template-columns: 1fr;
+    }
+}

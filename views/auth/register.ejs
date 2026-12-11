@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | Task Manager</title>
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+    <main class="auth-container">
+        <div class="auth-card">
+            <a href="/" class="back-link">← Home</a>
+
+            <h1>Create account<span class="red">.</span></h1>
+            <p class="subtitle">Start organizing your work.</p>
+
+            <form id="registerForm">
+                <label for="name">Full name</label>
+                <input id="name" type="text" name="name"
+                    placeholder="Your name" minlength="2" maxlength="50" required>
+
+                <label for="email">Email address</label>
+                <input id="email" type="email" name="email"
+                    placeholder="you@example.com" required>
+
+                <label for="password">Password</label>
+                <input id="password" type="password" name="password"
+                    placeholder="At least 8 characters" minlength="8" required>
+
+                <button type="submit">Create account</button>
+                <p id="message" aria-live="polite"></p>
+            </form>
+
+            <p class="auth-footer">
+                Already have an account? <a href="/login">Sign in</a>
+            </p>
+        </div>
+    </main>
+
+    <script src="/js/auth.js"></script>
+</body>
+</html>

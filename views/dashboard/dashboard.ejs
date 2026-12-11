@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Task Manager</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <main class="dashboard">
+
+        <header class="dashboard-header">
+            <div>
+                <h1>Dashboard<span class="red">.</span></h1>
+                <p>Welcome back, <%= user.name %>.</p>
+            </div>
+            <button id="logoutButton">Logout</button>
+        </header>
+
+        <section class="dashboard-welcome">
+            <div>
+                <h2>Your productivity starts here.</h2>
+                <p>Manage your tasks, track deadlines and stay organized.</p>
+            </div>
+        </section>
+
+        <!-- Statistics -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <span>Total Tasks</span>
+                <h3 id="totalTasks">0</h3>
+            </div>
+            <div class="stat-card">
+                <span>Pending</span>
+                <h3 id="pendingTasks">0</h3>
+            </div>
+            <div class="stat-card">
+                <span>In Progress</span>
+                <h3 id="progressTasks">0</h3>
+            </div>
+            <div class="stat-card">
+                <span>Completed</span>
+                <h3 id="completedTasks">0</h3>
+            </div>
+            <div class="stat-card">
+                <span>Overdue</span>
+                <h3 id="overdueTasks">0</h3>
+            </div>
+        </section>
+
+        <!-- Tasks -->
+        <section class="tasks-section">
+            
+            <div class="tasks-heading">
+                <div>
+                    <h2>Your Tasks<span class="red">.</span></h2>
+                    <a href="/tasks/create" class="create-task-button">+ Create Task</a>
+                    <p>All your tasks in one place.</p>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="task-filters">
+                <input
+                    type="search"
+                    id="searchTasks"
+                    placeholder="Search tasks..."
+                >
+
+                <select id="statusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                </select>
+
+                <select id="priorityFilter">
+                    <option value="">All Priorities</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                </select>
+            </div>
+
+            <p id="taskMessage" aria-live="polite"></p>
+
+            <div id="tasksContainer" class="tasks-grid">
+                <p>Loading tasks...</p>
+            </div>
+
+        </section>
+    </main>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>

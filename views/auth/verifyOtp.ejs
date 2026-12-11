@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email | Task Manager</title>
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+    <main class="auth-container">
+        <div class="auth-card">
+            <a href="/register" class="back-link">← Back</a>
+
+            <h1>Verify email<span class="red">.</span></h1>
+            <p class="subtitle">Enter the six-digit code sent to your email.</p>
+
+            <form id="verifyForm">
+                <label for="email">Email address</label>
+                <input id="email" type="email" name="email"
+                    placeholder="you@example.com" required>
+
+                <label for="otp">Verification code</label>
+                <input id="otp" type="text" name="otp"
+                    placeholder="123456" inputmode="numeric"
+                    pattern="[0-9]{6}" maxlength="6" required>
+
+                <button type="submit">Verify account</button>
+                <p id="message" aria-live="polite"></p>
+            </form>
+
+            <button type="button" id="resendOtp" class="secondary-button">
+                Resend code
+            </button>
+        </div>
+    </main>
+
+    <script src="/js/auth.js"></script>
+</body>
+</html>
