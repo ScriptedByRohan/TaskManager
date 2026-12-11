@@ -1,26 +1,27 @@
-
 const tasksContainer = document.getElementById("tasksContainer");
 const taskMessage = document.getElementById("taskMessage");
-
 const searchInput = document.getElementById("searchTasks");
 const statusFilter = document.getElementById("statusFilter");
 const priorityFilter = document.getElementById("priorityFilter");
 
 let countdownInterval;
-
 // Show messages
 const showTaskMessage = (message, type = "error") => {
     taskMessage.textContent = message;
     taskMessage.className = `message-${type}`;
 };
-
 // Load dashboard statistics
+
 const loadDashboardStats = async () => {
     try {
         const response = await fetch("/api/tasks/stats");
-        if (!response.ok) throw new Error("Statistics failed");
 
         const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Statistics failed");
+        }
+
         const stats = result.stats;
 
         document.getElementById("totalTasks").textContent = stats.total;
@@ -30,9 +31,10 @@ const loadDashboardStats = async () => {
         document.getElementById("overdueTasks").textContent = stats.overdue;
 
     } catch (error) {
-        console.error(error.message);
+        console.error("Dashboard statistics error:", error);
     }
 };
+
 
 // Format remaining time
 const formatRemainingTime = (dueAt) => {
@@ -54,6 +56,213 @@ const formatRemainingTime = (dueAt) => {
 };
 
 // Create task card safely using DOM elements
+// Format file size
+const formatFileSize = (bytes) => {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
+
+// Upload attachments
+const uploadTaskAttachments = async (taskId, files, button) => {
+    if (!files || files.length === 0) {
+        showTaskMessage("Please select files first.");
+        return;
+    }
+
+    if (files.length > 5) {
+        showTaskMessage("You can upload a maximum of 5 files at once.");
+        return;
+    }
+
+    const allowedTypes = [
+        "application/pdf",
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    for (const file of files) {
+        if (!allowedTypes.includes(file.type)) {
+            showTaskMessage(`${file.name}: Unsupported file type.`);
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            showTaskMessage(`${file.name}: Maximum file size is 5 MB.`);
+            return;
+        }
+    }
+
+    const formData = new FormData();
+
+    Array.from(files).forEach(file => {
+        formData.append("attachments", file);
+    });
+
+    button.disabled = true;
+    button.textContent = "+ Attach Files";
+
+    try {
+        const response = await fetch(`/api/tasks/${taskId}/attachments`, {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Upload failed.");
+        }
+
+        showTaskMessage("Attachments uploaded successfully.", "success");
+
+        await loadTasks();
+
+    } catch (error) {
+        showTaskMessage(error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "+ Attach Files";
+    }
+};
+
+
+// Delete attachment
+const deleteTaskAttachment = async (taskId, attachmentId) => {
+    if (!confirm("Are you sure you want to delete this attachment?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `/api/tasks/${taskId}/attachments/${attachmentId}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Deletion failed.");
+        }
+
+        showTaskMessage("Attachment deleted successfully.", "success");
+
+        await loadTasks();
+
+    } catch (error) {
+        showTaskMessage(error.message);
+    }
+};
+
+
+// Create attachment section for each task
+
+// Create attachment section for each task
+
+const createAttachmentSection = (task) => {
+    const section = document.createElement("section");
+    section.className = "task-attachments";
+
+    // Attachment heading
+    const header = document.createElement("button");
+    header.type = "button";
+    header.className = "attachment-toggle";
+
+    const heading = document.createElement("span");
+    heading.textContent = `Attachments (${task.attachments?.length || 0})`;
+
+    const arrow = document.createElement("span");
+    arrow.className = "attachment-arrow";
+    arrow.textContent = "⌄";
+
+    header.append(heading, arrow);
+
+    // Collapsible content
+    const content = document.createElement("div");
+    content.className = "attachment-content";
+    content.hidden = true;
+
+    const list = document.createElement("div");
+    list.className = "attachment-list";
+
+    if (!task.attachments || task.attachments.length === 0) {
+        const empty = document.createElement("p");
+        empty.textContent = "No attachments yet.";
+        empty.className = "no-attachments";
+        list.appendChild(empty);
+    } else {
+        task.attachments.forEach(attachment => {
+            const item = document.createElement("div");
+            item.className = "attachment-item";
+
+            const link = document.createElement("a");
+            link.href = `/api/tasks/${task._id}/attachments/${attachment._id}`;
+            link.textContent = attachment.originalName;
+            link.title = attachment.originalName;
+
+            const size = document.createElement("span");
+            size.textContent = formatFileSize(attachment.size || 0);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.textContent = "Remove";
+            deleteButton.className = "attachment-delete";
+
+            deleteButton.addEventListener("click", () => {
+                deleteTaskAttachment(task._id, attachment._id);
+            });
+
+            item.append(link, size, deleteButton);
+            list.appendChild(item);
+        });
+    }
+
+    // Hidden file input
+    const fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.multiple = true;
+    fileInput.accept = ".pdf,.jpg,.jpeg,.png,.webp";
+    fileInput.hidden = true;
+
+    // Attach button
+    const attachButton = document.createElement("button");
+    attachButton.type = "button";
+    attachButton.textContent = "+ Attach Files";
+    attachButton.className = "attachment-upload-button";
+
+    attachButton.addEventListener("click", () => {
+        fileInput.click();
+    });
+
+    fileInput.addEventListener("change", () => {
+        const files = Array.from(fileInput.files);
+
+        if (files.length > 0) {
+            uploadTaskAttachments(task._id, files, attachButton);
+        }
+
+        fileInput.value = "";
+    });
+
+    content.append(list, fileInput, attachButton);
+
+    // Expand and collapse
+    header.addEventListener("click", () => {
+        content.hidden = !content.hidden;
+        arrow.classList.toggle("open", !content.hidden);
+    });
+
+    section.append(header, content);
+
+    return section;
+};
+
+
 const createTaskCard = (task) => {
     const card = document.createElement("article");
     card.className = "task-card";
@@ -102,6 +311,15 @@ const createTaskCard = (task) => {
     const actions = document.createElement("div");
     actions.className = "task-actions";
 
+    const attachmentsSection = createAttachmentSection(task);
+    const editButton = document.createElement("button");
+    editButton.textContent = "Edit";
+    editButton.className = "edit-button";
+    editButton.addEventListener("click", () => {
+        window.location.href = `/tasks/${task._id}/edit`;
+    });
+    actions.appendChild(editButton);
+
     if (task.status !== "completed") {
         const completeButton = document.createElement("button");
         completeButton.textContent = "Complete";
@@ -119,15 +337,15 @@ const createTaskCard = (task) => {
 
     heading.appendChild(title);
 
-    card.append(
-        heading,
-        description,
-        badges,
-        deadline,
-        remaining,
-        actions
-    );
-
+card.append(
+    heading,
+    description,
+    badges,
+    deadline,
+    remaining,
+    attachmentsSection,
+    actions
+);
     return card;
 };
 

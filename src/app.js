@@ -22,9 +22,18 @@ app.set(
     path.join(__dirname, "../views")
 );
 app.use(express.static(path.join(__dirname, "../public")));
+app.use(
+    "/avatars",
+    express.static(path.join(__dirname, "../uploads/avatars"))
+);
 app.use("/api/profile", profileRoutes);
 app.get("/", (req, res) => {
     res.render("home");
+});
+app.get("/profile", protect, (req, res) => {
+    res.render("profile/profile", {
+        user: req.user
+    });
 });
 app.get("/login", (req, res) => {
     res.render("auth/login");
@@ -42,5 +51,8 @@ app.get("/dashboard", protect, (req, res) => {
 });
 app.get("/tasks/create", protect, (req, res) => {
     res.render("tasks/createTask");
+});
+app.get("/tasks/:id/edit", protect, (req, res) => {
+    res.render("tasks/editTask");
 });
 export default app;

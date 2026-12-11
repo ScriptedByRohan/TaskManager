@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Task | Task Manager</title>
+    <link rel="stylesheet" href="/css/tasks.css">
+</head>
+<body>
+    <main class="task-page">
+        <header class="task-header">
+            <h1>Edit Task<span class="red">.</span></h1>
+            <a href="/dashboard">Back to Dashboard</a>
+        </header>
+
+        <form id="editTaskForm" class="task-form">
+            <label for="title">Task Title</label>
+            <input type="text" id="title" name="title" maxlength="100" required>
+
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="5" maxlength="1000"></textarea>
+
+            <label for="priority">Priority</label>
+            <select id="priority" name="priority" required>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+            </select>
+
+            <label for="status">Status</label>
+            <select id="status" name="status" required>
+                <option value="pending">Pending</option>
+                <option value="in-progress">In Progress</option>
+                <option value="completed">Completed</option>
+            </select>
+
+            <label for="dueDate">Deadline Date</label>
+            <input type="date" id="dueDate" name="dueDate" required>
+
+            <label for="dueTime">Deadline Time</label>
+            <input type="time" id="dueTime" name="dueTime" required>
+
+            <p id="taskMessage"></p>
+
+            <button type="submit">Save Changes</button>
+        </form>
+    </main>
+
+    <script src="/js/editTask.js"></script>
+</body>
+</html>

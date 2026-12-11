@@ -10,20 +10,27 @@
 <body>
     <main class="dashboard">
 
-        <header class="dashboard-header">
-            <div>
-                <h1>Dashboard<span class="red">.</span></h1>
-                <p>Welcome back, <%= user.name %>.</p>
-            </div>
-            <button id="logoutButton">Logout</button>
-        </header>
+<header class="dashboard-header">
+    <div>
+        <h1>Dashboard<span class="red">.</span></h1>
+        <p>Welcome back, <%= user.name %>.</p>
+    </div>
 
-        <section class="dashboard-welcome">
-            <div>
-                <h2>Your productivity starts here.</h2>
-                <p>Manage your tasks, track deadlines and stay organized.</p>
-            </div>
-        </section>
+    <div class="header-actions">
+        <a href="/profile" class="profile-link">
+            <% if (user.avatar && user.avatar.startsWith("/avatars/")) { %>
+                <img src="<%= user.avatar %>" alt="Profile picture" class="header-avatar">
+            <% } else { %>
+                <span class="header-avatar-fallback">
+                    <%= user.name.charAt(0).toUpperCase() %>
+                </span>
+            <% } %>
+            <span>Profile</span>
+        </a>
+
+        <button id="logoutButton">Logout</button>
+    </div>
+</header>
 
         <!-- Statistics -->
         <section class="stats-grid">
@@ -61,6 +68,7 @@
             </div>
 
             <!-- Filters -->
+             
             <div class="task-filters">
                 <input
                     type="search"

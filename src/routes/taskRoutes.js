@@ -1,6 +1,5 @@
 
 import express from "express";
-
 import {
     createTask,
     getTasks,
@@ -9,9 +8,10 @@ import {
     completeTask,
     getTaskStats,
     filterTasks,
-    uploadTaskAttachments
+    uploadTaskAttachments,
+    getTaskById
 } from "../controllers/taskController.js";
-import { uploadTaskFiles} from "../middleware/uploadMiddleware.js";
+import { uploadTaskFiles,checkTaskOwnership} from "../middleware/uploadMiddleware.js";
 import { protect } from "../middleware/authMiddleware.js";
 import {
     downloadAttachment,
@@ -22,16 +22,23 @@ const router = express.Router();
 
 router.use(protect);
 
+// Static routes first
+router.get("/stats", getTaskStats);
+router.get("/filter", filterTasks);
+
+// General task routes
 router.post("/", createTask);
 router.get("/", getTasks);
+
+// Routes containing task IDs
+router.get("/:id", getTaskById);
 router.patch("/:id", updateTask);
 router.patch("/:id/complete", completeTask);
 router.delete("/:id", deleteTask);
-router.get("/stats", getTaskStats);
-// Add filterTasks to the controller imports
-router.get("/filter", filterTasks);
 
-router.post("/:id/attachments", uploadTaskFiles, uploadTaskAttachments);
+// Attachment routes
+router.post("/:id/attachments", 
+    checkTaskOwnership, uploadTaskFiles, uploadTaskAttachments);
 router.get("/:id/attachments/:attachmentId", downloadAttachment);
 router.delete("/:id/attachments/:attachmentId", deleteAttachment);
 
