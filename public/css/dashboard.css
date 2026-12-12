@@ -807,3 +807,42 @@ button:active {
         justify-content: space-between;
     }
 }
+@supports (appearance: base-select) {
+    .task-filters select,
+    .task-filters select::picker(select) {
+        appearance: base-select;
+    }
+
+    .task-filters select {
+        cursor: pointer;
+    }
+
+    /* the list that opens */
+    .task-filters select::picker(select) {
+        margin-top: 6px;
+        padding: 6px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    /* each option */
+    .task-filters select option {
+        padding: 9px 12px;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        color: #0f172a;
+        cursor: pointer;
+    }
+
+    .task-filters select option:hover,
+    .task-filters select option:focus-visible {
+        background: #fdecef;
+    }
+
+    .task-filters select option:checked {
+        background: #ef233c;
+        color: #ffffff;
+    }
+}
