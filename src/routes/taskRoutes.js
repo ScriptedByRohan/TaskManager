@@ -1,4 +1,4 @@
-
+//Here we are just wiring there are no logics here
 import express from "express";
 import {
     createTask,
@@ -18,7 +18,7 @@ import {
     deleteAttachment
 } from "../controllers/attachmentController.js";
 
-const router = express.Router();
+const router = express.Router();//this creates a sperate routing system(mini-router) inside express. 
 
 router.use(protect);
 

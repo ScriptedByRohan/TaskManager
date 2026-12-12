@@ -71,12 +71,15 @@ const userSchema = new mongoose.Schema(
 );
 
 // Hash password before saving
+//.pre is used to run a function before a particular thing happens
 userSchema.pre("save", async function () {
     if (!this.isModified("password")) return;
 
     this.password = await bcrypt.hash(this.password, 12);
     });
 
+
+//userschema.method is used to add custom methods that can be called on individual user     
 // Compare entered password with hashed password
 userSchema.methods.comparePassword = async function (enteredPassword) {
     return await bcrypt.compare(enteredPassword, this.password);

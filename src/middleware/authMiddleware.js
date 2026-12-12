@@ -1,10 +1,10 @@
-
+//this is the gaurd
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
 export const protect = async (req, res, next) => {
     try {
-        const token = req.cookies.token;
+        const token = req.cookies.token; //exists because cookie parser ran earlier in app.js
 
         if (!token) {
             if (req.originalUrl.startsWith("/api/")) {
@@ -30,8 +30,8 @@ export const protect = async (req, res, next) => {
 
             return res.redirect("/login");
         }
-
-        req.user = user;
+        //store authenticated user info into the req
+        req.user = user;//req is the one object that travels through the whole chain, so you can attach things to it, evry controller after protect can simply user req.user
         next();
 
     } catch (error) {

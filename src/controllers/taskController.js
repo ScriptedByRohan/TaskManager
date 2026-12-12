@@ -1,12 +1,11 @@
 import Task from "../models/Task.js";
 
-
+//this adds extra time related information
 const addTaskTimeInfo = (task) => {
-    const remainingMs = new Date(task.dueAt).getTime() - Date.now();
-
+    const remainingMs = new Date(task.dueAt).getTime() - Date.now();//new Date().getTime() convert the deadline into milliseconds , Date.now() gets the current time in millisec subtract current time from deadline
     return {
         ...task.toObject(),
-        remainingMs: Math.max(remainingMs, 0),
+        remainingMs: Math.max(remainingMs, 0), //tasK.toObject() converts the mongoose doc into a normal js object., ... is spread operator spread prop to new object
         isOverdue: remainingMs < 0 && task.status !== "completed"
     };
 };
@@ -25,7 +24,7 @@ export const createTask = async (req, res) => {
 
         const deadline = new Date(dueAt);
 
-        if (isNaN(deadline.getTime()) || deadline <= new Date()) {
+        if (isNaN(deadline.getTime()) || deadline <= new Date()) {//here deadline is reject if it was in past
             return res.status(400).json({
                 success: false,
                 message: "Deadline must be a valid future date"
@@ -47,7 +46,7 @@ export const createTask = async (req, res) => {
         });
 
     } catch (error) {
-        if (error.code === 11000) {
+        if (error.code === 11000) {//this is the duplicate key error for mongo DB
             return res.status(409).json({
                 success: false,
                 message: "A task with this deadline and priority already exists"
@@ -229,7 +228,7 @@ export const getTaskStats = async (req, res) => {
                     user: userId,
                     status: "pending"
                 }),
-
+                
                 Task.countDocuments({
                     user: userId,
                     status: "in-progress"
