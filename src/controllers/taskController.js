@@ -269,8 +269,7 @@ export const getTaskStats = async (req, res) => {
 
 export const filterTasks = async (req, res) => {
     try {
-        const { status, priority, search } = req.query;
-
+        const { status, priority, search, sort} = req.query;
         const filter = {
             user: req.user._id
         };
@@ -297,15 +296,19 @@ export const filterTasks = async (req, res) => {
             filter.priority = priority;
         }
 
-        if (search) {
+        if (typeof search === "string" && search.trim()) {
+            const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
             filter.title = {
-                $regex: search,
+                $regex: escaped,
                 $options: "i"
             };
         }
 
-        const tasks = await Task.find(filter).sort({ dueAt: 1 });
-
+        const tasks = sortTasks(
+            await Task.find(filter),
+            sort
+       );  
         res.status(200).json({
             success: true,
             count: tasks.length,
@@ -394,3 +397,19 @@ export const getTaskById = async (req, res) => {
         });
     }
 };
+const PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
+
+const sortTasks = (tasks, sortBy = "deadline") =>
+    tasks.sort((a, b) => {
+        // completed tasks always go to the bottom
+        const aDone = a.status === "completed";
+        const bDone = b.status === "completed";
+        if (aDone !== bDone) return aDone ? 1 : -1;
+
+        const byDeadline = a.dueAt - b.dueAt;
+        const byPriority = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
+
+        return sortBy === "priority"
+            ? byPriority || byDeadline
+            : byDeadline || byPriority;
+    });

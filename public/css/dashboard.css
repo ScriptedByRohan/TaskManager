@@ -791,7 +791,12 @@ button:active {
     background: #0f172a;
     color: white;
 }
-
+.task-filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+}
 .profile-link:hover {
     color: #ef233c;
 }

@@ -348,13 +348,13 @@ card.append(
 );
     return card;
 };
-
 // Load tasks and filters
 const loadTasks = async () => {
     try {
         tasksContainer.replaceChildren();
-
+        
         const params = new URLSearchParams();
+        params.set("sort", sortFilter.value);
 
         if (searchInput.value.trim()) {
             params.set("search", searchInput.value.trim());
@@ -363,25 +363,16 @@ const loadTasks = async () => {
         if (statusFilter.value) {
             params.set("status", statusFilter.value);
         }
-
         if (priorityFilter.value) {
             params.set("priority", priorityFilter.value);
         }
-
         const query = params.toString();
-
-        const endpoint = query
-            ? `/api/tasks/filter?${query}`
-            : "/api/tasks";
-
+        const endpoint = `/api/tasks/filter?${query}`;
         const response = await fetch(endpoint);
-
         if (!response.ok) {
             throw new Error("Unable to load tasks");
         }
-
         const result = await response.json();
-
         if (result.tasks.length === 0) {
             const emptyMessage = document.createElement("p");
             emptyMessage.className = "empty-message";
@@ -392,9 +383,7 @@ const loadTasks = async () => {
                 tasksContainer.appendChild(createTaskCard(task));
             });
         }
-
         loadDashboardStats();
-
     } catch (error) {
         showTaskMessage(error.message);
     }
@@ -470,6 +459,7 @@ searchInput.addEventListener("input", () => {
 
 statusFilter.addEventListener("change", loadTasks);
 priorityFilter.addEventListener("change", loadTasks);
+sortFilter.addEventListener("change", loadTasks);
 
 // Initial load
 loadTasks();
