@@ -3,18 +3,19 @@ const taskMessage = document.getElementById("taskMessage");
 const searchInput = document.getElementById("searchTasks");
 const statusFilter = document.getElementById("statusFilter");
 const priorityFilter = document.getElementById("priorityFilter");
+const sortFilter = document.getElementById("sortFilter");
 
 let countdownInterval;
 // Show messages
-const showTaskMessage = (message, type = "error") => {
-    taskMessage.textContent = message;
+const showTaskMessage = (message, type = "error") => {//here type = "error is the default parameter"
+    taskMessage.textContent = message; //textContent is used to change the element inside the text
     taskMessage.className = `message-${type}`;
 };
 // Load dashboard statistics
 
-const loadDashboardStats = async () => {
+const loadDashboardStats = async () => { 
     try {
-        const response = await fetch("/api/tasks/stats");
+        const response = await fetch("/api/tasks/stats");//fetch sends an http requests , api/tasks/stats are the backend api endpoints 
 
         const result = await response.json();
 
@@ -58,7 +59,7 @@ const formatRemainingTime = (dueAt) => {
 // Create task card safely using DOM elements
 // Format file size
 const formatFileSize = (bytes) => {
-    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024) return `${bytes} B`; 
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
 
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -100,11 +101,10 @@ const uploadTaskAttachments = async (taskId, files, button) => {
 
     Array.from(files).forEach(file => {
         formData.append("attachments", file);
-    });
+    });     
 
     button.disabled = true;
-    button.textContent = "+ Attach Files";
-
+    button.textContent = "Uploading...";
     try {
         const response = await fetch(`/api/tasks/${taskId}/attachments`, {
             method: "POST",
@@ -300,13 +300,18 @@ const createTaskCard = (task) => {
     })}`;
 
     const remaining = document.createElement("p");
-    remaining.className = "task-remaining";
-    remaining.dataset.dueAt = task.dueAt;
-    remaining.textContent = formatRemainingTime(task.dueAt);
+        remaining.className = "task-remaining";
 
-    if (remaining.textContent === "Overdue" && task.status !== "completed") {
-        remaining.classList.add("overdue-text");
-    }
+        if (task.status === "completed") {
+            remaining.textContent = "Completed";
+            } else {
+                remaining.dataset.dueAt = task.dueAt;
+                remaining.textContent = formatRemainingTime(task.dueAt);
+
+                if (remaining.textContent === "Overdue") {
+                    remaining.classList.add("overdue-text");
+                }
+            }
 
     const actions = document.createElement("div");
     actions.className = "task-actions";
@@ -440,7 +445,7 @@ const startCountdown = () => {
     clearInterval(countdownInterval);
 
     countdownInterval = setInterval(() => {
-        document.querySelectorAll(".task-remaining").forEach(element => {
+        document.querySelectorAll(".task-remaining[data-due-at]").forEach(element => {    
             const value = formatRemainingTime(element.dataset.dueAt);
 
             element.textContent = value;

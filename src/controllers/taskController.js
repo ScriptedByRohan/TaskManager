@@ -1,5 +1,39 @@
 import Task from "../models/Task.js";
+import fs from "fs/promises";
+import path from "path";
+const uploadDir = path.resolve("uploads");
 
+const deleteFiles = async (attachments = []) => {
+    for (const attachment of attachments) {
+        const filePath = path.resolve(attachment.path);
+        if (!filePath.startsWith(uploadDir + path.sep)) continue;
+        await fs.unlink(filePath).catch(() => {});
+    }
+};
+//the issue was that if the user gave some random priority rather than the low , medium , high this will throw an server error not user error so to handle that we do this . this overcomes the frontend bypassing validation 
+
+const handleError = (res, error, fallbackMessage) => {
+    console.error(error);
+
+    if (error.name === "ValidationError") {
+        return res.status(400).json({
+            success: false,
+            message: Object.values(error.errors)[0].message
+        });
+    }
+
+    if (error.code === 11000) {
+        return res.status(409).json({
+            success: false,
+            message: "A task with this deadline and priority already exists"
+        });
+    }
+
+    return res.status(500).json({
+        success: false,
+        message: fallbackMessage
+    });
+};
 //this adds extra time related information
 const addTaskTimeInfo = (task) => {
     const remainingMs = new Date(task.dueAt).getTime() - Date.now();//new Date().getTime() convert the deadline into milliseconds , Date.now() gets the current time in millisec subtract current time from deadline
@@ -9,6 +43,7 @@ const addTaskTimeInfo = (task) => {
         isOverdue: remainingMs < 0 && task.status !== "completed"
     };
 };
+
 
 // CREATE TASK
 export const createTask = async (req, res) => {
@@ -46,18 +81,8 @@ export const createTask = async (req, res) => {
         });
 
     } catch (error) {
-        if (error.code === 11000) {//this is the duplicate key error for mongo DB
-            return res.status(409).json({
-                success: false,
-                message: "A task with this deadline and priority already exists"
-            });
-        }
-
-        res.status(500).json({
-            success: false,
-            message: "Failed to create task"
-        });
-    }
+    return handleError(res, error, "Failed to create task");
+}
 };
 
 // GET ALL USER TASKS
@@ -73,12 +98,9 @@ export const getTasks = async (req, res) => {
             tasks
         });
 
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: "Failed to fetch tasks"
-        });
-    }
+    }catch (error) {
+    return handleError(res, error, "Failed to get task");
+}
 };
 
 
@@ -132,19 +154,11 @@ export const updateTask = async (req, res) => {
             task
         });
 
-    } catch (error) {
-        if (error.code === 11000) {
-            return res.status(409).json({
-                success: false,
-                message: "A task with this deadline and priority already exists"
-            });
-        }
+    }catch (error) {
+    return handleError(res, error, "Failed to update task ");
+}
 
-        res.status(500).json({
-            success: false,
-            message: "Failed to update task"
-        });
-    }
+    
 };
 
 
@@ -161,18 +175,15 @@ export const deleteTask = async (req, res) => {
                 message: "Task not found"
             });
         }
-
+        await deleteFiles(task.attachments);
         res.status(200).json({
             success: true,
             message: "Task deleted successfully"
         });
 
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: "Failed to delete task"
-        });
-    }
+    }catch (error) {
+    return handleError(res, error, "Failed to delete task");
+}
 };
 
 
@@ -206,12 +217,9 @@ export const completeTask = async (req, res) => {
             task
         });
 
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: "Failed to complete task"
-        });
-    }
+    }catch (error) {
+    return handleError(res, error, "Failed to complete task");
+}
 };
 
 
@@ -228,7 +236,7 @@ export const getTaskStats = async (req, res) => {
                     user: userId,
                     status: "pending"
                 }),
-                
+
                 Task.countDocuments({
                     user: userId,
                     status: "in-progress"
@@ -241,7 +249,7 @@ export const getTaskStats = async (req, res) => {
 
                 Task.countDocuments({
                     user: userId,
-                    status: { $ne: "completed" },
+                    status: { $ne: "completed" }, //ne is not equal these are the Mongodb operators 
                     dueAt: { $lt: now }
                 })
             ]);
@@ -258,11 +266,8 @@ export const getTaskStats = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: "Failed to fetch dashboard statistics"
-        });
-    }
+    return handleError(res, error, "Failed to get task");
+}
 };
 
 
@@ -285,7 +290,7 @@ export const filterTasks = async (req, res) => {
         }
 
         if (priority) {
-            if (!["low", "medium", "high"].includes(priority)) {
+            if (!["low", "medium", "high"].includes (priority)) {//.includes checks wether an array or string contains a particular value or not 
                 return res.status(400).json({
                     success: false,
                     message: "Invalid priority"
@@ -315,11 +320,8 @@ export const filterTasks = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: "Failed to filter tasks"
-        });
-    }
+    return handleError(res, error, "Failed to filter task");
+}
 };
 
 
@@ -361,12 +363,9 @@ export const uploadTaskAttachments = async (req, res) => {
             attachments: task.attachments
         });
 
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: "Attachment upload failed"
-        });
-    }
+    }catch (error) {
+    return handleError(res, error, "Failed to upload attachment to the task");
+}
 };
 
 // GET SINGLE TASK
@@ -389,12 +388,9 @@ export const getTaskById = async (req, res) => {
             task
         });
 
-    } catch (error) {
-        res.status(400).json({
-            success: false,
-            message: "Invalid task ID"
-        });
-    }
+    }catch (error) {
+    return handleError(res, error, "Failed to fetch task");
+}
 };
 const PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
 

@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import User from "../models/User.js";
 import { sendVerificationEmail,sendPasswordResetEmail } from "../service/emailService.js";
-
+import { OTP_EXPIRY_MINUTES } from "../config/constants.js";
 
 export const registerUser = async (req, res) => {
     try {
@@ -33,7 +33,7 @@ export const registerUser = async (req, res) => {
             email,
             password,
             verificationCodeHash: otpHash,
-            verificationCodeExpires: Date.now() + 10 * 60 * 1000
+            verificationCodeExpires: Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000
         });
 
         await user.save();

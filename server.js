@@ -1,10 +1,8 @@
 //server.js is used to start evrything 
-import cookieParser from "cookie-parser"; 
-import dotenv from "dotenv";
+import "dotenv/config"; //here this line we ar
 import connectDB from "./src/config/db.js";
-import app from "./src/app.js"; //import our configured express application
+import app from "./src/app.js"; //import our configured express application 
 import { startTaskReminderService } from "./src/service/taskReminderService.js"; //this is the background service
-dotenv.config();
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {

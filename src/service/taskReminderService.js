@@ -1,10 +1,11 @@
 import cron from "node-cron";
 import Task from "../models/Task.js";
 import { sendTaskReminder } from "./emailService.js";
+import { REMINDER_WINDOW_MINUTES } from "../config/constants.js";
 const checkTaskReminders = async () => {
     try {
         const now = new Date();
-        const oneHourLater = new Date(now.getTime() + 5 * 60 * 1000); //5 minutes later
+        const oneHourLater = new Date(now.getTime() + REMINDER_WINDOW_MINUTES * 60 * 1000); //5 minutes later
 
         const tasks = await Task.find({
             status: { $ne: "completed" },

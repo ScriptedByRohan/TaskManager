@@ -1,0 +1,2 @@
+export const OTP_EXPIRY_MINUTES = 10;
+export const REMINDER_WINDOW_MINUTES = 5;

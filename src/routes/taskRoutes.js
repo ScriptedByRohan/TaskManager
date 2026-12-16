@@ -21,7 +21,12 @@ import {
 const router = express.Router();//this creates a sperate routing system(mini-router) inside express. 
 
 router.use(protect);
-
+router.param("id", (req, res, next, id) => {
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+        return res.status(400).json({ success: false, message: "Invalid task ID" });
+    }
+    next();
+});
 // Static routes first
 router.get("/stats", getTaskStats);
 router.get("/filter", filterTasks);

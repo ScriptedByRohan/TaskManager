@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { OTP_EXPIRY_MINUTES } from "../config/constants.js";
 const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
@@ -19,8 +20,7 @@ export const sendVerificationEmail = async (email, otp) => {
 
             <h1>${otp}</h1>
 
-            <p>This code expires in 10 minutes.</p>
-
+        <p>This code expires in ${OTP_EXPIRY_MINUTES} minutes.</p>
             <p>If you did not request this, ignore this email.</p>
         `
     });

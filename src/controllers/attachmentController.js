@@ -77,7 +77,7 @@ export const deleteAttachment = async (req, res) => {
             });
         }
 
-        await fs.unlink(filePath);
+        await fs.unlink(filePath).catch(() => {}); 
         attachment.deleteOne();
         await task.save();
 
