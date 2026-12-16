@@ -3,6 +3,23 @@ import fs from "fs/promises";
 import path from "path";
 const uploadDir = path.resolve("uploads");
 
+const PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
+
+const sortTasks = (tasks, sortBy = "deadline") =>
+    tasks.sort((a, b) => {
+        const aDone = a.status === "completed";
+        const bDone = b.status === "completed";
+
+        if (aDone !== bDone) return aDone ? 1 : -1;
+
+        const byDeadline = a.dueAt - b.dueAt;
+        const byPriority = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
+
+        return sortBy === "priority"
+            ? byPriority || byDeadline
+            : byDeadline || byPriority;
+    });
+    
 const deleteFiles = async (attachments = []) => {
     for (const attachment of attachments) {
         const filePath = path.resolve(attachment.path);
@@ -10,6 +27,7 @@ const deleteFiles = async (attachments = []) => {
         await fs.unlink(filePath).catch(() => {});
     }
 };
+
 //the issue was that if the user gave some random priority rather than the low , medium , high this will throw an server error not user error so to handle that we do this . this overcomes the frontend bypassing validation 
 
 const handleError = (res, error, fallbackMessage) => {
@@ -35,14 +53,7 @@ const handleError = (res, error, fallbackMessage) => {
     });
 };
 //this adds extra time related information
-const addTaskTimeInfo = (task) => {
-    const remainingMs = new Date(task.dueAt).getTime() - Date.now();//new Date().getTime() convert the deadline into milliseconds , Date.now() gets the current time in millisec subtract current time from deadline
-    return {
-        ...task.toObject(),
-        remainingMs: Math.max(remainingMs, 0), //tasK.toObject() converts the mongoose doc into a normal js object., ... is spread operator spread prop to new object
-        isOverdue: remainingMs < 0 && task.status !== "completed"
-    };
-};
+
 
 
 // CREATE TASK
@@ -392,19 +403,3 @@ export const getTaskById = async (req, res) => {
     return handleError(res, error, "Failed to fetch task");
 }
 };
-const PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
-
-const sortTasks = (tasks, sortBy = "deadline") =>
-    tasks.sort((a, b) => {
-        // completed tasks always go to the bottom
-        const aDone = a.status === "completed";
-        const bDone = b.status === "completed";
-        if (aDone !== bDone) return aDone ? 1 : -1;
-
-        const byDeadline = a.dueAt - b.dueAt;
-        const byPriority = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
-
-        return sortBy === "priority"
-            ? byPriority || byDeadline
-            : byDeadline || byPriority;
-    });

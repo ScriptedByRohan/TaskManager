@@ -33,13 +33,21 @@ export const registerUser = async (req, res) => {
             email,
             password,
             verificationCodeHash: otpHash,
-            verificationCodeExpires: Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000
+            verificationCodeExpires: Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000 
         });
 
         await user.save();
 
         // Send OTP to user's email
-        await sendVerificationEmail(email, otp);
+        await user.save();
+
+        // Send OTP to user's email
+        try {
+            await sendVerificationEmail(email, otp);
+        } catch (emailError) {
+            await User.deleteOne({ _id: user._id });
+            throw emailError;
+        }
 
         return res.status(201).json({
             success: true,
