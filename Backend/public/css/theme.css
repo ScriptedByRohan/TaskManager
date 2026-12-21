@@ -1,0 +1,71 @@
+
+/* Shared design tokens */
+:root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --ink: #101828;
+    --muted: #5b6475;
+    --rule: #dde1e8;
+
+    --brand: #ef233c;
+    --brand-ink: #ffffff;
+
+    --high: #ef233c;
+    --medium: #d99a1c;
+    --low: #8190a5;
+    --done: #2f8f6b;
+
+    --font-body: "Schibsted Grotesk", system-ui, sans-serif;
+    --font-display: "Bitcount Grid Double", ui-monospace, monospace;
+}
+
+:root[data-theme="dark"] {
+    --bg: #0e1116;
+    --surface: #161a22;
+    --ink: #e8eaf0;
+    --muted: #98a2b3;
+    --rule: #262c38;
+
+    --brand: #ff4d63;
+    --brand-ink: #1a0a0d;
+
+    --high: #ff4d63;
+    --medium: #f0b43c;
+    --low: #8a9ab0;
+    --done: #4cc28f;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+}
+
+h1, h2, h3, h4, p {
+    margin: 0;
+}
+
+button, input, select {
+    font: inherit;
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
