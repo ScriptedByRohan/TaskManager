@@ -1,26 +1,15 @@
-const Sidebar = () =>{
-    return(
-        <aside className = "sidebar">
-            <div className="sidebar-logo">
-                <h2>Task Flow</h2>
-            </div>
+import { NavLink } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
-            <nav ckassName = "sidebar-nav">
-                <a href = "/dashboard" className="active">
-                Dashboard</a>
+export default function Sidebar() {
+  const { logout } = useAuth();
 
-                <a href = "/tasks">
-                My Tasks
-                </a>
-
-                <a href = "/profile">
-                Profile
-                </a>
-            </nav>
-            <div className="sidebar-footer">
-                <button>Logout</button>
-            </div>
-        </aside>
-    );
-};
-export default Sidebar;
+  return (
+    <aside className="sidebar">
+      <strong>Task Flow</strong>
+      <NavLink to="/dashboard">Dashboard</NavLink>
+      <NavLink to="/tasks">My tasks</NavLink>
+      <button onClick={logout}>Log out</button>
+    </aside>
+  );
+}

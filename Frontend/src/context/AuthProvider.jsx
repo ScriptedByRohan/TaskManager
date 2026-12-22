@@ -1,4 +1,4 @@
-import { Children, useEffect, useState } from "react";
+import {useEffect, useState } from "react";
 import api from "../api/axios";
 import { AuthContext } from "./AuthContext";
 
@@ -13,10 +13,10 @@ export default function AuthProvider({children}){
         .finally(() => setLoading(false));
     },[]);
 
-    const login = async(credentials) => {
-        const {data} = await api.post("/auth/login", credentials);
+    async function login(credentials) {
+        const { data } = await api.post("/auth/login", credentials);
         setUser(data.user);
-    };
+    }
 
     const logout = async () => {
         await api.post("/auth/logout");
