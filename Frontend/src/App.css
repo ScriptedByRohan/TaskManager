@@ -1,16 +1,40 @@
-.sidebar-new a {
-  font-size : 11px;
-  padding: 10px 3px;
-}
-
-.navbar{
-  padding: 15px;
-}
-
-.navbar-action input{
-  display: none;
-}
-
-.dashboard-content{
-  padding: 15px;
-}
+body {
+   margin: 0;
+   background: var(--bg); 
+   color: var(--ink); 
+   font-family: var(--font-body); }
+.auth-card { 
+  display: grid; 
+  gap: 12px; 
+  max-width: 340px; 
+  margin: 15vh auto; 
+  padding: 24px; 
+  background: var(--surface); 
+  border: 1px solid var(--rule); 
+  border-radius: 8px; }
+input, button { 
+  font: inherit; padding: 10px; 
+  border-radius: 6px; 
+  border: 1px solid var(--rule); }
+button { 
+  background: var(--brand); color: var(--brand-ink); 
+  cursor: pointer; }
+.dashboard { max-width: 960px; 
+  margin: auto; 
+  padding: 16px; }
+.dashboard header {
+   display: flex; flex-wrap: wrap; 
+  justify-content: space-between; 
+  align-items: center; 
+  gap: 12px; }
+.stats { 
+  display: grid; 
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); 
+  gap: 12px; }
+.stat { 
+  background: var(--surface); 
+  border: 1px solid var(--rule); 
+  border-radius: 8px; 
+  padding: 16px; }
+.stat strong { 
+  font: 2rem var(--font-display); }
