@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import api from "../../api/axios";
 import useDebounce from "../../hooks/useDebounce";
+import { Link } from "react-router-dom";
 
 export default function Tasks() {
   const [filters, setFilters] = useState({ status: "", priority: "", sort: "deadline" });
@@ -24,7 +25,7 @@ export default function Tasks() {
       .catch(() => !ignore && setError("Could not load tasks."))
       .finally(() => !ignore && setLoading(false));
 
-    return () => { ignore = true; };
+    return () => { ignore = true; }; //this is a cleanup function 
   }, [filters, query, version]);
 
   const change = (e) =>
@@ -32,7 +33,7 @@ export default function Tasks() {
 
   const runAction = async (request) => {
     try {
-      await request();
+      await request(); //request is a function passed as an argument
       setVersion((v) => v + 1);
     } catch (err) {
       setError(err.response?.data?.message || "Something went wrong.");
@@ -48,7 +49,7 @@ export default function Tasks() {
   return (
     <>
       <h1>My tasks</h1>
-
+      <p><Link to="/tasks/new">+ New task</Link></p>
       <div className="filters">
         <input type="search" placeholder="Search tasks" value={search}
           onChange={(e) => setSearch(e.target.value)} />
@@ -70,7 +71,8 @@ export default function Tasks() {
         </select>
       </div>
 
-      {error && <p role="alert">{error}</p>}
+    {/* these are the conditional rendering means if loading is true display loading */}
+      {error && <p role="alert">{error}</p>} 
       {loading && <p>Loading...</p>}
       {!loading && !error && tasks.length === 0 && <p>No tasks match.</p>}
 
@@ -98,6 +100,7 @@ export default function Tasks() {
                     Complete
                   </button>
                 )}
+                <Link to={`/tasks/${task._id}/edit`}>Edit</Link>
                 <button onClick={() => remove(task._id)}>Delete</button>
               </motion.li>
             );

@@ -4,6 +4,7 @@ import Login from "./pages/auth/Login";
 import Dashboard from "./pages/dashboard/dashboard";
 import AppLayout from "./components/layout/AppLayout";
 import Tasks from "./pages/tasks/Task";
+import TaskForm from "./pages/tasks/TaskForm";
 
 export default function App() {
   return (
@@ -13,6 +14,8 @@ export default function App() {
        <Route element = {<AppLayout/>}>
        <Route path="/dashboard" element = {<Dashboard/>}/>
        <Route path="/tasks" element = {<Tasks/>}/>
+       <Route path="/tasks/new" element={<TaskForm key="new" />} />
+        <Route path="/tasks/:id/edit" element={<TaskForm key="edit" />} />
        </Route>
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

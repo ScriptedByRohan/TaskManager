@@ -103,6 +103,12 @@ button:hover:not(:disabled) {
 .task h3 { margin: 0; font-size: 1rem; }
 .overdue { color: var(--orange); font-weight: 700; }
 
+a { color: var(--orange); }
+.sidebar a { color: var(--black); }
+.task-form { display: grid; gap: 14px; max-width: 520px; }
+.task-form label { display: grid; gap: 4px; }
+textarea { font: inherit; padding: 9px 12px; border: 1px solid var(--grey); border-radius: 4px; resize: vertical; }
+
 @media (max-width: 640px) {
   .layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .sidebar { flex-direction: row; flex-wrap: wrap; align-items: center; }
