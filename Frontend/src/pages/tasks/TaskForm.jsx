@@ -6,24 +6,26 @@ const EMPTY = { title: "", description: "", priority: "medium", status: "pending
 
 // Date from the API -> local value for <input type="datetime-local">
 const toInput = (date) => {
-  const d = new Date(date);
-  return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  const d = new Date(date); //convert the API date string into a JS date object
+  return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); //getTimezoneOffset() gets the difference beween UTC and the user's local timezonr.the calculatoin adjusts the date for local display , toISOString().slice(0,16) produces the requied yyyy-mm-ddthh:mm
 };
 
-const getMessage = (err) => err.response?.data?.message || "Something went wrong.";
+const getMessage = (err) => err.response?.data?.message || "Something went wrong."; //this is for extracting backed error , suppose the user tries to create a task with a deadline and priority combination that already exists
 
 export default function TaskForm() {
-  const { id } = useParams(); // only set when editing
+  const { id } = useParams(); // only set when editing , this gets the 
   const navigate = useNavigate();
   const location = useLocation();
 
+
   const [form, setForm] = useState(EMPTY);
-  const [originalDue, setOriginalDue] = useState("");
-  const [attachments, setAttachments] = useState([]);
-  const [files, setFiles] = useState([]);
-  const [error, setError] = useState(location.state?.error || "");
-  const [busy, setBusy] = useState(false);
-  const [loading, setLoading] = useState(Boolean(id));
+  const [originalDue, setOriginalDue] = useState("");//stores original deadline received from the backend , 
+  const [attachments, setAttachments] = useState([]); // store the files which are already attached to the task
+  const [files, setFiles] = useState([]);//stores newely selected files from the user's computer
+  const [error, setError] = useState(location.state?.error || "");//stores error message , location.state?.error this is usefl when a task is succeddfully created but its attachment upload fails, the application redirects to the edit page and passes the error message thruogh
+  const [busy, setBusy] = useState(false); //checks wether the form is currently saving or uploading when true button display Saving ... and becomes disablef
+  const [loading, setLoading] = useState(Boolean(id));// this is particularly important if id existes Boolean(id) return true , if id doesnot exist it returns false.
+
 
   useEffect(() => {
     if (!id) return;
@@ -44,8 +46,10 @@ export default function TaskForm() {
       .catch((err) => setError(getMessage(err)));
   }, [id]);
 
+  //handling form changes
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
+  //saving the task
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -54,11 +58,14 @@ export default function TaskForm() {
       return setError("Choose up to 5 files, 5 MB each.");
     }
 
+    //preparing the request body  
     const { status, dueAt, ...rest } = form;
     const body = id ? { ...rest, status } : rest;
     // send the deadline only if it changed, so overdue tasks stay editable
     if (dueAt !== originalDue) body.dueAt = new Date(dueAt).toISOString();
 
+
+    // <---Send the API request--->
     setBusy(true);
     let taskId = id;
 
