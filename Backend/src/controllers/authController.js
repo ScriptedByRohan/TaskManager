@@ -160,7 +160,7 @@ export const resendOTP = async (req, res) => {
             .digest("hex");
 
         user.verificationCodeHash = otpHash;
-        user.verificationCodeExpires = Date.now() + 2 * 60 * 1000;
+        user.verificationCodeExpires = Date.now() +     OTP_EXPIRY_MINUTES * 60 * 1000;
 
         await user.save();
 

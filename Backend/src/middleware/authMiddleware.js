@@ -5,7 +5,6 @@ import User from "../models/User.js";
 export const protect = async (req, res, next) => {
     try {
         const token = req.cookies.token; //exists because cookie parser ran earlier in app.js
-
         if (!token) {
             if (req.originalUrl.startsWith("/api/")) {
                 return res.status(401).json({
