@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import api from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
 
@@ -15,7 +16,7 @@ export default function Dashboard() {
   const { user } = useAuth();
   const [stats, setStats] = useState(null);//stats holds the task count returned by the backend 
   const [error, setError] = useState("");
-
+  const [next, setNext] = useState([]);
   useEffect(() => {//here we are fetching statistics 
     api.get("/tasks/stats")
       .then(({ data }) => setStats(data.stats))
@@ -26,7 +27,7 @@ export default function Dashboard() {
     <div>
 
       <header>
-        <h1>Welcome back, {user.name}</h1>
+        <h1>Welcome Back {user.name}</h1>
       </header>
       {error && <p role="alert">{error}</p>}
       <div className="stats">
@@ -39,6 +40,26 @@ export default function Dashboard() {
           </motion.div>
         ))}
       </div>
+{stats && (
+        <section className="panel">
+          <h2>Progress: {stats.completed} of {stats.total} done</h2>
+          <progress value={stats.completed} max={stats.total || 1} />
+        </section>
+      )}
+
+      {/* Upcoming tasks section */}
+      <section className="panel">
+        <h2>Up next</h2>
+
+        {next.map((t) => (
+          <p key={t._id} className="row">
+            <Link to={`/tasks/${t._id}/edit`}>{t.title}</Link>
+            <span>{new Date(t.dueAt).toLocaleDateString()}</span>
+          </p>
+        ))}
+
+        {next.length === 0 && <Link to="/tasks/new">Add a task</Link>}
+      </section>
     </div>
   );
 }

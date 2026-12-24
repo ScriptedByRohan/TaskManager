@@ -84,8 +84,8 @@ export default function Tasks() {
 
             return (
               <motion.li key={task._id} layout
-                className={done ? "task done" : "task"}
-                initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+              className={`task ${task.priority} ${done ? "done" : ""}`}
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                 exit={{ opacity: 0, x: -20 }}>
                 <div>
                   <h3>{task.title}</h3>
@@ -93,6 +93,15 @@ export default function Tasks() {
                     {overdue && "Overdue: "}
                     {new Date(task.dueAt).toLocaleString()}, {task.priority} priority
                   </p>
+                  {task.attachments.length > 0 && (
+                  <p className="files">
+                    {task.attachments.map((a) => (
+                      <a key={a._id} href={`/api/tasks/${task._id}/attachments/${a._id}`}>
+                        📎 {a.originalName}
+                      </a>
+                    ))}
+                  </p>
+                )}
                 </div>
                 {!done && (
                   <button className="primary"
