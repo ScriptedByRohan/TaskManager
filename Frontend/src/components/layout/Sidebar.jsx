@@ -9,6 +9,7 @@ export default function Sidebar() {
       <strong>Task Flow</strong>
       <NavLink to="/dashboard">Dashboard</NavLink>
       <NavLink to="/tasks">My tasks</NavLink>
+      <NavLink to="/profile">Profile</NavLink>
       <button onClick={logout}>Log out</button>
     </aside>
   );
