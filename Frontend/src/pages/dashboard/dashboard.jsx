@@ -40,8 +40,8 @@ export default function Dashboard() {
   }, []);
   return (
     <div>
-      <header>
-        <h1>Welcome Back {user.name}</h1>
+      <header className="greeting">
+        <h1>Welcome Back, {user.name}</h1>
       </header>
       {error && <p role="alert">{error}</p>}
       <div className="stats">

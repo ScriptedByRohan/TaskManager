@@ -6,400 +6,442 @@ const uploadDir = path.resolve("uploads");
 const PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
 
 const sortTasks = (tasks, sortBy = "deadline") =>
-    tasks.sort((a, b) => {
-        const aDone = a.status === "completed";
-        const bDone = b.status === "completed";
+  tasks.sort((a, b) => {
+    const aDone = a.status === "completed";
+    const bDone = b.status === "completed";
 
-        if (aDone !== bDone) return aDone ? 1 : -1;
+    if (aDone !== bDone) return aDone ? 1 : -1;
 
-        const byDeadline = a.dueAt - b.dueAt;
-        const byPriority = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
+    const byDeadline = a.dueAt - b.dueAt;
+    const byPriority = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
 
-        return sortBy === "priority"
-            ? byPriority || byDeadline
-            : byDeadline || byPriority;
-    });
-    
+    return sortBy === "priority"
+      ? byPriority || byDeadline
+      : byDeadline || byPriority;
+  });
+
 const deleteFiles = async (attachments = []) => {
-    for (const attachment of attachments) {
-        const filePath = path.resolve(attachment.path);
-        if (!filePath.startsWith(uploadDir + path.sep)) continue;
-        await fs.unlink(filePath).catch(() => {});
-    }
+  for (const attachment of attachments) {
+    const filePath = path.resolve(attachment.path);
+    if (!filePath.startsWith(uploadDir + path.sep)) continue;
+    await fs.unlink(filePath).catch(() => {});
+  }
 };
 
-//the issue was that if the user gave some random priority rather than the low , medium , high this will throw an server error not user error so to handle that we do this . this overcomes the frontend bypassing validation 
+//the issue was that if the user gave some random priority rather than the low , medium , high this will throw an server error not user error so to handle that we do this . this overcomes the frontend bypassing validation
 
 const handleError = (res, error, fallbackMessage) => {
-    console.error(error);
+  console.error(error);
 
-    if (error.name === "ValidationError") {
-        return res.status(400).json({
-            success: false,
-            message: Object.values(error.errors)[0].message
-        });
-    }
-
-    if (error.code === 11000) {
-        return res.status(409).json({
-            success: false,
-            message: "A task with this deadline and priority already exists"
-        });
-    }
-
-    return res.status(500).json({
-        success: false,
-        message: fallbackMessage
+  if (error.name === "ValidationError") {
+    return res.status(400).json({
+      success: false,
+      message: Object.values(error.errors)[0].message,
     });
+  }
+
+  if (error.code === 11000) {
+    return res.status(409).json({
+      success: false,
+      message: "A task with this deadline and priority already exists",
+    });
+  }
+
+  return res.status(500).json({
+    success: false,
+    message: fallbackMessage,
+  });
 };
 //this adds extra time related information
 
-
-
 // CREATE TASK
 export const createTask = async (req, res) => {
-    try {
-        const { title, description, priority, dueAt } = req.body;
+  try {
+    const { title, description, priority, dueAt } = req.body;
 
-        if (!title || !dueAt) {
-            return res.status(400).json({
-                success: false,
-                message: "Title and deadline are required"
-            });
-        }
+    if (!title || !dueAt) {
+      return res.status(400).json({
+        success: false,
+        message: "Title and deadline are required",
+      });
+    }
 
-        const deadline = new Date(dueAt);
+    const deadline = new Date(dueAt);
 
-        if (isNaN(deadline.getTime()) || deadline <= new Date()) {//here deadline is reject if it was in past
-            return res.status(400).json({
-                success: false,
-                message: "Deadline must be a valid future date"
-            });
-        }
+    if (isNaN(deadline.getTime()) || deadline <= new Date()) {
+      //here deadline is reject if it was in past
+      return res.status(400).json({
+        success: false,
+        message: "Deadline must be a valid future date",
+      });
+    }
 
-        const task = await Task.create({
-            user: req.user._id,
-            title,
-            description,
-            priority,
-            dueAt: deadline
-        });
+    const task = await Task.create({
+      user: req.user._id,
+      title,
+      description,
+      priority,
+      dueAt: deadline,
+    });
 
-        res.status(201).json({
-            success: true,
-            message: "Task created successfully",
-            task
-        });
-
-    } catch (error) {
+    res.status(201).json({
+      success: true,
+      message: "Task created successfully",
+      task,
+    });
+  } catch (error) {
     return handleError(res, error, "Failed to create task");
-}
+  }
 };
 
 // GET ALL USER TASKS
 export const getTasks = async (req, res) => {
-    try {
-        const tasks = await Task.find({
-            user: req.user._id
-        }).sort({ dueAt: 1 });
+  try {
+    const tasks = await Task.find({
+      user: req.user._id,
+    }).sort({ dueAt: 1 });
 
-        res.status(200).json({
-            success: true,
-            count: tasks.length,
-            tasks
-        });
-
-    }catch (error) {
+    res.status(200).json({
+      success: true,
+      count: tasks.length,
+      tasks,
+    });
+  } catch (error) {
     return handleError(res, error, "Failed to get task");
-}
+  }
 };
-
 
 export const updateTask = async (req, res) => {
-    try {
-        const { title, description, priority, status, dueAt } = req.body;
+  try {
+    const { title, description, priority, status, dueAt } = req.body;
 
-        const task = await Task.findOne({
-            _id: req.params.id,
-            user: req.user._id
+    const task = await Task.findOne({
+      _id: req.params.id,
+      user: req.user._id,
+    });
+
+    if (!task) {
+      return res.status(404).json({
+        success: false,
+        message: "Task not found",
+      });
+    }
+
+    if (title !== undefined) task.title = title;
+    if (description !== undefined) task.description = description;
+    if (priority !== undefined) task.priority = priority;
+    if (status !== undefined) task.status = status;
+
+    if (dueAt !== undefined) {
+      const deadline = new Date(dueAt);
+
+      if (isNaN(deadline.getTime()) || deadline <= new Date()) {
+        return res.status(400).json({
+          success: false,
+          message: "Deadline must be a valid future date",
         });
+      }
 
-        if (!task) {
-            return res.status(404).json({
-                success: false,
-                message: "Task not found"
-            });
-        }
+      task.dueAt = deadline;
+    }
 
-        if (title !== undefined) task.title = title;
-        if (description !== undefined) task.description = description;
-        if (priority !== undefined) task.priority = priority;
-        if (status !== undefined) task.status = status;
+    if (task.isModified("status") && task.status === "completed") {
+      task.reminderSent = true;
+    }
 
-        if (dueAt !== undefined) {
-            const deadline = new Date(dueAt);
+    if (task.isModified("dueAt")) {
+      task.reminderSent = false;
+    }
 
-            if (isNaN(deadline.getTime()) || deadline <= new Date()) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Deadline must be a valid future date"
-                });
-            }
+    await task.save();
 
-            task.dueAt = deadline;
-        }
-
-        if (task.isModified("status") && task.status === "completed") {
-            task.reminderSent = true;
-        }
-
-        if (task.isModified("dueAt")) {
-            task.reminderSent = false;
-        }
-
-        await task.save();
-
-        res.status(200).json({
-            success: true,
-            message: "Task updated successfully",
-            task
-        });
-
-    }catch (error) {
+    res.status(200).json({
+      success: true,
+      message: "Task updated successfully",
+      task,
+    });
+  } catch (error) {
     return handleError(res, error, "Failed to update task ");
-}
-
-    
+  }
 };
-
 
 export const deleteTask = async (req, res) => {
-    try {
-        const task = await Task.findOneAndDelete({
-            _id: req.params.id,
-            user: req.user._id
-        });
+  try {
+    const task = await Task.findOneAndDelete({
+      _id: req.params.id,
+      user: req.user._id,
+    });
 
-        if (!task) {
-            return res.status(404).json({
-                success: false,
-                message: "Task not found"
-            });
-        }
-        await deleteFiles(task.attachments);
-        res.status(200).json({
-            success: true,
-            message: "Task deleted successfully"
-        });
-
-    }catch (error) {
+    if (!task) {
+      return res.status(404).json({
+        success: false,
+        message: "Task not found",
+      });
+    }
+    await deleteFiles(task.attachments);
+    res.status(200).json({
+      success: true,
+      message: "Task deleted successfully",
+    });
+  } catch (error) {
     return handleError(res, error, "Failed to delete task");
-}
+  }
 };
-
 
 export const completeTask = async (req, res) => {
-    try {
-        const task = await Task.findOneAndUpdate(
-            {
-                _id: req.params.id,
-                user: req.user._id
-            },
-            {
-                status: "completed",
-                reminderSent: true
-            },
-            {
-                new: true,
-                runValidators: true
-            }
-        );
+  try {
+    const task = await Task.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        user: req.user._id,
+      },
+      {
+        status: "completed",
+        reminderSent: true,
+      },
+      {
+        new: true,
+        runValidators: true,
+      },
+    );
 
-        if (!task) {
-            return res.status(404).json({
-                success: false,
-                message: "Task not found"
-            });
-        }
+    if (!task) {
+      return res.status(404).json({
+        success: false,
+        message: "Task not found",
+      });
+    }
 
-        res.status(200).json({
-            success: true,
-            message: "Task completed successfully",
-            task
-        });
-
-    }catch (error) {
+    res.status(200).json({
+      success: true,
+      message: "Task completed successfully",
+      task,
+    });
+  } catch (error) {
     return handleError(res, error, "Failed to complete task");
-}
+  }
 };
-
 
 export const getTaskStats = async (req, res) => {
-    try {
-        const userId = req.user._id;
-        const now = new Date();
+  try {
+    const [result] = await Task.aggregate([
+      {
+        $match: { user: req.user._id },
+      },
+      {
+        $facet: {
+          total: [{ $count: "n" }],
 
-        const [total, pending, inProgress, completed, overdue] =
-            await Promise.all([
-                Task.countDocuments({ user: userId }),
+          byStatus: [
+            {
+              $group: {
+                _id: "$status",
+                n: { $sum: 1 },
+              },
+            },
+          ],
 
-                Task.countDocuments({
-                    user: userId,
-                    status: "pending"
-                }),
+          overdue: [
+            {
+              $match: {
+                status: { $ne: "completed" },
+                dueAt: { $lt: new Date() },
+              },
+            },
+            { $count: "n" },
+          ],
+        },
+      },
+    ]);
 
-                Task.countDocuments({
-                    user: userId,
-                    status: "in-progress"
-                }),
+    const count = (status) =>
+      result.byStatus.find((s) => s._id === status)?.n || 0;
 
-                Task.countDocuments({
-                    user: userId,
-                    status: "completed"
-                }),
-
-                Task.countDocuments({
-                    user: userId,
-                    status: { $ne: "completed" }, //ne is not equal these are the Mongodb operators 
-                    dueAt: { $lt: now }
-                })
-            ]);
-
-        res.status(200).json({
-            success: true,
-            stats: {
-                total,
-                pending,
-                inProgress,
-                completed,
-                overdue
-            }
-        });
-
-    } catch (error) {
-    return handleError(res, error, "Failed to get task");
-}
+    res.status(200).json({
+      success: true,
+      stats: {
+        total: result.total[0]?.n || 0,
+        pending: count("pending"),
+        inProgress: count("in-progress"),
+        completed: count("completed"),
+        overdue: result.overdue[0]?.n || 0,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch task statistics.",
+    });
+  }
 };
-
 
 export const filterTasks = async (req, res) => {
-    try {
-        const { status, priority, search, sort} = req.query;
-        const filter = {
-            user: req.user._id
-        };
+  try {
+    const { status, priority, search, sort } = req.query;
 
-        if (status) {
-            if (!["pending", "in-progress", "completed"].includes(status)) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Invalid status"
-                });
-            }
+    const filter = {
+      user: req.user._id,
+    };
 
-            filter.status = status;
-        }
-
-        if (priority) {
-            if (!["low", "medium", "high"].includes (priority)) {//.includes checks wether an array or string contains a particular value or not 
-                return res.status(400).json({
-                    success: false,
-                    message: "Invalid priority"
-                });
-            }
-
-            filter.priority = priority;
-        }
-
-        if (typeof search === "string" && search.trim()) {
-            const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-            filter.title = {
-                $regex: escaped,
-                $options: "i"
-            };
-        }
-
-        const tasks = sortTasks(
-            await Task.find(filter),
-            sort
-       );  
-        res.status(200).json({
-            success: true,
-            count: tasks.length,
-            tasks
+    // Filter by status
+    if (status) {
+      if (!["pending", "in-progress", "completed"].includes(status)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid status",
         });
+      }
 
-    } catch (error) {
+      filter.status = status;
+    }
+
+    // Filter by priority
+    if (priority) {
+      if (!["low", "medium", "high"].includes(priority)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid priority",
+        });
+      }
+
+      filter.priority = priority;
+    }
+
+    // Search by title
+    if (typeof search === "string" && search.trim()) {
+      const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+      filter.title = {
+        $regex: escaped,
+        $options: "i",
+      };
+    }
+
+    // Pagination
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = 8;
+
+    const paging = req.query.page
+      ? [{ $skip: (page - 1) * limit }, { $limit: limit }]
+      : [];
+
+    // Sorting
+    const order =
+      sort === "priority" ? { rank: 1, dueAt: 1 } : { dueAt: 1, rank: 1 };
+
+    // Aggregation
+    const [result] = await Task.aggregate([
+      { $match: filter },
+
+      {
+        $addFields: {
+          done: { $eq: ["$status", "completed"] },
+          rank: {
+            $indexOfArray: [["high", "medium", "low"], "$priority"],
+          },
+        },
+      },
+
+      {
+        $sort: {
+          done: 1,
+          ...order,
+          _id: 1,
+        },
+      },
+
+      {
+        $project: {
+          done: 0,
+          rank: 0,
+          "attachments.path": 0,
+        },
+      },
+
+      {
+        $facet: {
+          tasks: paging.length ? paging : [{ $match: {} }],
+
+          total: [{ $count: "n" }],
+        },
+      },
+    ]);
+
+    const total = result.total[0]?.n || 0;
+
+    res.status(200).json({
+      success: true,
+      count: total,
+      pages: req.query.page ? Math.max(Math.ceil(total / limit), 1) : 1,
+      tasks: result.tasks,
+    });
+  } catch (error) {
     return handleError(res, error, "Failed to filter task");
-}
+  }
 };
 
-
 export const uploadTaskAttachments = async (req, res) => {
-    try {
-        const task = await Task.findOne({
-            _id: req.params.id,
-            user: req.user._id
-        });
+  try {
+    const task = await Task.findOne({
+      _id: req.params.id,
+      user: req.user._id,
+    });
 
-        if (!task) {
-            return res.status(404).json({
-                success: false,
-                message: "Task not found"
-            });
-        }
+    if (!task) {
+      return res.status(404).json({
+        success: false,
+        message: "Task not found",
+      });
+    }
 
-        if (!req.files || req.files.length === 0) {
-            return res.status(400).json({
-                success: false,
-                message: "No files uploaded"
-            });
-        }
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "No files uploaded",
+      });
+    }
 
-        const attachments = req.files.map(file => ({
-            filename: file.filename,
-            originalName: file.originalname,
-            path: file.path,
-            mimetype: file.mimetype,
-            size: file.size
-        }));
+    const attachments = req.files.map((file) => ({
+      filename: file.filename,
+      originalName: file.originalname,
+      path: file.path,
+      mimetype: file.mimetype,
+      size: file.size,
+    }));
 
-        task.attachments.push(...attachments);
-        await task.save();
+    task.attachments.push(...attachments);
+    await task.save();
 
-        res.status(200).json({
-            success: true,
-            message: "Attachments uploaded successfully",
-            attachments: task.attachments
-        });
-
-    }catch (error) {
+    res.status(200).json({
+      success: true,
+      message: "Attachments uploaded successfully",
+      attachments: task.attachments,
+    });
+  } catch (error) {
     return handleError(res, error, "Failed to upload attachment to the task");
-}
+  }
 };
 
 // GET SINGLE TASK
 export const getTaskById = async (req, res) => {
-    try {
-        const task = await Task.findOne({
-            _id: req.params.id,
-            user: req.user._id
-        });
+  try {
+    const task = await Task.findOne({
+      _id: req.params.id,
+      user: req.user._id,
+    });
 
-        if (!task) {
-            return res.status(404).json({
-                success: false,
-                message: "Task not found"
-            });
-        }
+    if (!task) {
+      return res.status(404).json({
+        success: false,
+        message: "Task not found",
+      });
+    }
 
-        res.status(200).json({
-            success: true,
-            task
-        });
-
-    }catch (error) {
+    res.status(200).json({
+      success: true,
+      task,
+    });
+  } catch (error) {
     return handleError(res, error, "Failed to fetch task");
-}
+  }
 };
