@@ -74,10 +74,11 @@
 //   );
 // }
 
+
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import AuthLayout from "../../components/auth/authLayout";
+import AuthLayout from "../../components/auth/AuthLayout";
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -115,7 +116,9 @@ export default function Login() {
       setError(
         status === 429
           ? "Too many attempts. Try again in 15 minutes."
-          : data?.message || data?.errors?.[0]?.message || "Could not sign in.",
+          : data?.message ||
+            data?.errors?.[0]?.message ||
+            "Could not sign in."
       );
     } finally {
       setBusy(false);

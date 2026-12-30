@@ -3,11 +3,12 @@ import { Link } from "react-router-dom";
 import illustration from "../../assets/auth-illustration1.png";
 import "../../styles/auth.css";
 
-export default function AuthLayout({ title, description, children }) {
+export default function AuthLayout({ title, description, children, footer}) {
   return (
     <main className="auth-page">
-      <section className="auth-form-panel">
+   <section className="auth-form-panel">
         <Link to="/login" className="auth-brand">
+          <span className="auth-brand-mark">✓</span>
           <span>TaskManager</span>
         </Link>
 
@@ -23,7 +24,13 @@ export default function AuthLayout({ title, description, children }) {
           </div>
 
           {children}
+
+          {footer && (
+            <div className="footer">{footer}</div>
+          )}
         </motion.div>
+
+        
       </section>
 
       <aside className="auth-art-panel">

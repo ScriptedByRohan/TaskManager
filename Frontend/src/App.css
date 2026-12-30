@@ -29,9 +29,7 @@ body {
     radial-gradient(circle at 90% 80%, #dff5f0 0, transparent 30%), var(--bg);
   background-attachment: fixed;
   color: var(--text);
-  font:
-    15px "Roboto Mono",
-    monospace;
+
 }
 
 h1 {

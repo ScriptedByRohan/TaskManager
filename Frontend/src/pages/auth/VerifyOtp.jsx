@@ -156,7 +156,10 @@ export default function VerifyOtp() {
         </div>
 
         {feedback && (
-          <p className={`auth-message ${feedbackType}`} role="status">
+          <p
+            className={`auth-message ${feedbackType}`}
+            role="status"
+          >
             {feedback}
           </p>
         )}

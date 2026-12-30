@@ -40,6 +40,7 @@
 //   );
 // }
 
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../api/axios";
@@ -101,7 +102,7 @@ export default function Register() {
             placeholder="Your full name"
             autoComplete="name"
             value={form.name}
-            onChange={handleChange}
+            onChange={handleChange} 
             minLength={2}
             maxLength={50}
             required

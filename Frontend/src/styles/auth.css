@@ -1,7 +1,7 @@
 .auth-page {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 46% 54%;
+  grid-template-columns: 50% 50%;
   background: #ffffff;
   color: #353535;
   font-family: "Lato", sans-serif;
@@ -9,6 +9,7 @@
 }
 
 .auth-form-panel {
+
   min-height: 100vh;
   padding: 34px clamp(28px, 7vw, 110px);
   display: flex;
@@ -28,7 +29,7 @@
 }
 
 .auth-brand:hover {
-  color: #2953c6;
+  color: #1b46bb;
 }
 
 .auth-content {
@@ -81,7 +82,7 @@
   width: 100%;
   padding: 9px 0 12px !important;
   border: none !important;
-  border-bottom: 1px solid #cdd2d7 !important;
+  border-bottom: 1px solid #00080f !important;
   border-radius: 0 !important;
   outline: none !important;
   background: transparent !important;
@@ -107,7 +108,7 @@
 }
 
 .auth-link {
-  color: #65bff0;
+  color: #17a2ec;
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
@@ -124,7 +125,7 @@
   padding: 14px 25px !important;
   border: none !important;
   border-radius: 40px !important;
-  background: #9edaf5 !important;
+  background: #38b7f1 !important;
   color: #ffffff !important;
   font-family: inherit !important;
   font-size: 16px !important;
@@ -136,7 +137,7 @@
 
 .auth-submit:hover:not(:disabled) {
   background: #76c9ef !important;
-  transform: translateY(-2px);
+  /* transform: translateY(-2px); */
 }
 
 .auth-submit:disabled {
@@ -184,11 +185,6 @@
   box-shadow: none !important;
 }
 
-.auth-copyright {
-  margin: 0;
-  color: #aaaaaa;
-  font-size: 12px;
-}
 
 /* .auth-art-panel {
   min-height: 100vh;
