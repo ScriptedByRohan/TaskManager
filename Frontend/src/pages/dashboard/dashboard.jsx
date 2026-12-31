@@ -1,85 +1,247 @@
+
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import api from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
 
 const CARDS = [
-  //each array contains two things key (property to read the backend response )and the labels(The text to display on the card)
-  ["total", "Total tasks"],
-  ["pending", "Pending"],
-  ["inProgress", "In progress"],
-  ["completed", "Completed"],
-  ["overdue", "Overdue"],
+  { key: "total", label: "Total tasks", icon: "▤" },
+  { key: "pending", label: "Pending", icon: "◷" },
+  { key: "inProgress", label: "In progress", icon: "↗" },
+  { key: "completed", label: "Completed", icon: "✓" },
+  { key: "overdue", label: "Overdue", icon: "!" },
 ];
+
+const formatDue = (date) =>
+  new Date(date).toLocaleString(undefined, {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const [stats, setStats] = useState(null); //stats holds the task count returned by the backend
-  const [error, setError] = useState("");
+  const location = useLocation();
+
+  const [stats, setStats] = useState(null);
   const [next, setNext] = useState([]);
+
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [tasksLoading, setTasksLoading] = useState(true);
+
+  const [statsError, setStatsError] = useState("");
+  const [tasksError, setTasksError] = useState("");
+
   useEffect(() => {
-    // Fetch task statistics
+    let ignore = false;
+
+    // Fetch statistics
     api
       .get("/tasks/stats")
-      .then(({ data }) => setStats(data.stats))
-      .catch(() => setError("Could not load stats. Refresh to try again."));
+      .then(({ data }) => {
+        if (!ignore) setStats(data.stats);
+      })
+      .catch(() => {
+        if (!ignore) {
+          setStatsError("Could not load statistics.");
+        }
+      })
+      .finally(() => {
+        if (!ignore) setStatsLoading(false);
+      });
 
     // Fetch upcoming tasks
     api
-      .get("/tasks/filter", { params: { sort: "deadline" } })
-      .then(({ data }) =>
-        setNext(
-          data.tasks
-            .filter((t) => t.status !== "completed")
-            .sort((a, b) => new Date(a.dueAt) - new Date(b.dueAt))
-            .slice(0, 5),
-        ),
-      )
-      .catch(() => setError("Could not load tasks."));
+      .get("/tasks/filter", {
+        params: { sort: "deadline" },
+      })
+      .then(({ data }) => {
+        if (ignore) return;
+
+        const upcoming = (data.tasks || [])
+          .filter((task) => task.status !== "completed")
+          .sort(
+            (a, b) => new Date(a.dueAt) - new Date(b.dueAt)
+          )
+          .slice(0, 5);
+
+        setNext(upcoming);
+      })
+      .catch(() => {
+        if (!ignore) {
+          setTasksError("Could not load upcoming tasks.");
+        }
+      })
+      .finally(() => {
+        if (!ignore) setTasksLoading(false);
+      });
+
+    return () => {
+      ignore = true;
+    };
   }, []);
+
+  const completionRate =
+    stats && stats.total > 0
+      ? Math.round((stats.completed / stats.total) * 100)
+      : 0;
+
   return (
-    <div>
-      <header className="greeting">
-        <h1>Welcome Back, {user.name}</h1>
+    <section className="dashboard-page">
+      {/* Header */}
+      <header className="dashboard-header">
+        <div>
+          <p className="dashboard-eyebrow">OVERVIEW</p>
+
+          <h1>
+            Welcome back, {user?.name?.split(" ")[0] || "there"}!
+          </h1>
+
+          <p className="dashboard-subtitle">
+            Here's what's happening with your tasks today.
+          </p>
+        </div>
+
+        <Link to="/tasks/new" className="dashboard-create">
+          + Create task
+        </Link>
       </header>
-      {error && <p role="alert">{error}</p>}
-      <div className="stats">
-        {CARDS.map(([key, label], i) => (
+
+      {location.state?.message && (
+        <p className="dashboard-success" role="status">
+          {location.state.message}
+        </p>
+      )}
+
+      {/* Statistics */}
+      <div className="dashboard-stats">
+        {CARDS.map((card, index) => (
           <motion.div
-            key={key}
-            className="stat"
-            initial={{ opacity: 0, y: 8 }}
+            key={card.key}
+            className={`dashboard-stat-card stat-${card.key}`}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.05 }}
+            transition={{ delay: index * 0.07 }}
           >
-            <p>{label}</p>
-            <strong>{stats ? stats[key] : "..."}</strong>
+            <div className="dashboard-stat-top">
+              <span>{card.label}</span>
+              <span className="dashboard-stat-icon">
+                {card.icon}
+              </span>
+            </div>
+
+            <strong>
+              {statsLoading ? "—" : stats?.[card.key] ?? 0}
+            </strong>
           </motion.div>
         ))}
       </div>
-      {stats && (
-        <section className="panel">
-          <h2>
-            Progress: {stats.completed} of {stats.total} done
-          </h2>
-          <progress value={stats.completed} max={stats.total || 1} />
-        </section>
+
+      {statsError && (
+        <p className="dashboard-error" role="alert">
+          {statsError}
+        </p>
       )}
 
-      {/* Upcoming tasks section */}
-      <section className="panel">
-        <h2>Up next</h2>
+      {/* Progress */}
+      <section className="dashboard-progress">
+        <div className="dashboard-section-heading">
+          <div>
+            <h2>Your progress</h2>
+            <p>Keep going. Every completed task counts.</p>
+          </div>
 
-        {next.map((t) => (
-          <p key={t._id} className="row">
-            <Link to={`/tasks/${t._id}/edit`}>{t.title}</Link>
-            <span>{new Date(t.dueAt).toLocaleDateString()}</span>
-          </p>
-        ))}
+          <strong>{completionRate}%</strong>
+        </div>
 
-        {next.length === 0 && <Link to="/tasks/new">Add a task</Link>}
+        <div className="progress-track">
+          <div
+            className="progress-fill"
+            style={{ width: `${completionRate}%` }}
+          />
+        </div>
+
+        <div className="progress-caption">
+          <span>
+            {statsLoading
+              ? "Loading progress..."
+              : `${stats?.completed || 0} tasks completed`}
+          </span>
+
+          <span>
+            {statsLoading ? "—" : `${stats?.total || 0} total tasks`}
+          </span>
+        </div>
       </section>
-    </div>
+
+      {/* Upcoming tasks */}
+      <section className="dashboard-upcoming">
+        <div className="dashboard-section-heading">
+          <div>
+            <h2>Up next</h2>
+            <p>Your upcoming tasks and deadlines.</p>
+          </div>
+
+          <Link to="/tasks">View all tasks →</Link>
+        </div>
+
+        {tasksError && (
+          <p className="dashboard-error" role="alert">
+            {tasksError}
+          </p>
+        )}
+
+        {tasksLoading ? (
+          <p className="dashboard-empty">Loading tasks...</p>
+        ) : next.length === 0 ? (
+          <div className="dashboard-empty">
+            <h3>You're all caught up!</h3>
+            <p>There are no upcoming tasks right now.</p>
+
+            <Link to="/tasks/new" className="dashboard-create">
+              Create a task
+            </Link>
+          </div>
+        ) : (
+          <div className="upcoming-list">
+            {next.map((task) => {
+              const overdue = new Date(task.dueAt) < new Date();
+
+              return (
+                <Link
+                  key={task._id}
+                  to={`/tasks/${task._id}/edit`}
+                  className="upcoming-item"
+                >
+                  <span
+                    className={`priority-indicator priority-${task.priority}`}
+                  />
+
+                  <div className="upcoming-task-info">
+                    <strong>{task.title}</strong>
+
+                    <span>
+                      {overdue
+                        ? "Overdue"
+                        : `Due ${formatDue(task.dueAt)}`}
+                    </span>
+                  </div>
+
+                  <span
+                    className={`priority-label priority-${task.priority}`}
+                  >
+                    {task.priority}
+                  </span>
+
+                  <span className="upcoming-arrow">→</span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </section>
   );
 }

@@ -1,71 +1,207 @@
+/* =========================================================
+   TASK FLOW — UNIFIED DESIGN TOKENS & TYPOGRAPHY SYSTEM
+   Core Palette:
+     #F0EFE0  rgb(240, 239, 224)  Warm Alabaster Canvas
+     #83D7EA  rgb(131, 215, 234)  Crisp Sky Aqua Accent
+     #4688BD  rgb(70, 136, 189)   Cerulean Ocean Midtone
+     #304B8E  rgb(48, 75, 142)    Deep Royal Indigo Primary
+========================================================= */
 
-/* Shared design tokens */
 :root {
-    --bg: #f5f6f8;
-    --surface: #ffffff;
-    --ink: #101828;
-    --muted: #5b6475;
-    --rule: #dde1e8;
+  /* Core 4 Signature Brand Colors */
+  --alabaster: #f0efe0;
+  --sky: #83d7ea;
+  --cerulean: #4688bd;
+  --indigo: #304b8e;
 
-    --brand: #ef233c;
-    --brand-ink: #ffffff;
+  /* Surfaces derived strictly from the 4-color system */
+  --bg: #f0efe0;
+  --bg-elevated-warm: #f7f6eb;
+  --surface: #ffffff;
+  --surface-subtle: #f8f7ef;
+  --surface-tint: #eef7fb;
+  --surface-tint-strong: #dff3f9;
 
-    --high: #ef233c;
-    --medium: #d99a1c;
-    --low: #8190a5;
-    --done: #2f8f6b;
+  /* Brand Semantic Aliases */
+  --brand: #304b8e;
+  --brand-hover: #253c75;
+  --brand-mid: #4688bd;
+  --brand-mid-hover: #3a77a8;
+  --brand-accent: #83d7ea;
+  --brand-ink: #ffffff;
+  --brand-soft: rgba(131, 215, 234, 0.28);
+  --brand-ring: rgba(131, 215, 234, 0.65);
 
-    --font-body: "Schibsted Grotesk", system-ui, sans-serif;
-    --font-display: "Bitcount Grid Double", ui-monospace, monospace;
+  /* Indigo-tinted Typography Hierarchy (WCAG AA/AAA) */
+  --ink: #192646;
+  --ink-secondary: #415275;
+  --muted: #5a6b8c;
+  --ink-on-brand: #ffffff;
+
+  /* Cohesive Borders (no mismatched grays/teals) */
+  --border: rgba(48, 75, 142, 0.13);
+  --border-subtle: rgba(48, 75, 142, 0.08);
+  --border-strong: rgba(48, 75, 142, 0.24);
+  --border-sky: rgba(131, 215, 234, 0.72);
+  --rule: rgba(48, 75, 142, 0.11);
+
+  /* Restrained, Harmonized Status & Priority Tokens */
+  --high: #b84254;
+  --high-bg: rgba(184, 66, 84, 0.1);
+  --high-border: rgba(184, 66, 84, 0.24);
+
+  --medium: #9a6c19;
+  --medium-bg: rgba(180, 128, 32, 0.12);
+  --medium-border: rgba(180, 128, 32, 0.26);
+
+  --low: #4688bd;
+  --low-bg: rgba(131, 215, 234, 0.28);
+  --low-border: rgba(70, 136, 189, 0.26);
+
+  --done: #22796b;
+  --done-bg: rgba(34, 121, 107, 0.11);
+  --done-border: rgba(34, 121, 107, 0.24);
+
+  --danger: #b84254;
+  --danger-hover: #9f3344;
+  --danger-bg: rgba(184, 66, 84, 0.09);
+  --danger-border: rgba(184, 66, 84, 0.24);
+
+  --success: #22796b;
+  --success-bg: rgba(34, 121, 107, 0.11);
+  --success-border: rgba(34, 121, 107, 0.24);
+
+  --slate: #4688bd;
+
+  /* Typography Families */
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Strict Typographic Scale */
+  --text-xs: 0.75rem;      /* 12px - captions, meta, eyebrows */
+  --text-sm: 0.84375rem;   /* 13.5px - secondary UI, filters, buttons */
+  --text-base: 0.90625rem; /* 14.5px - body copy, inputs */
+  --text-md: 1rem;         /* 16px - card/task titles */
+  --text-lg: 1.1875rem;    /* 19px - section titles */
+  --text-xl: 1.375rem;     /* 22px - navbar title / brand */
+  --text-2xl: clamp(1.625rem, 2.3vw, 2.0625rem); /* 26-33px - page H1 */
+  --text-kpi: clamp(1.625rem, 2.2vw, 1.9375rem); /* KPI numerals */
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-pill: 9999px;
+
+  /* Cohesive Indigo-Tinted Elevation Shadows */
+  --shadow-xs: 0 1px 2px rgba(25, 38, 70, 0.05);
+  --shadow-sm: 0 2px 8px rgba(25, 38, 70, 0.055), 0 1px 2px rgba(25, 38, 70, 0.04);
+  --shadow: 0 10px 26px rgba(48, 75, 142, 0.09), 0 2px 6px rgba(25, 38, 70, 0.04);
+  --shadow-lg: 0 20px 44px rgba(48, 75, 142, 0.14), 0 4px 12px rgba(25, 38, 70, 0.06);
+  --shadow-brand: 0 6px 16px rgba(48, 75, 142, 0.24);
+  --shadow-brand-hover: 0 10px 24px rgba(70, 136, 189, 0.3);
+
+  /* Motion Timing */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
 }
 
-:root[data-theme="dark"] {
-    --bg: #0e1116;
-    --surface: #161a22;
-    --ink: #e8eaf0;
-    --muted: #98a2b3;
-    --rule: #262c38;
-
-    --brand: #ff4d63;
-    --brand-ink: #1a0a0d;
-
-    --high: #ff4d63;
-    --medium: #f0b43c;
-    --low: #8a9ab0;
-    --done: #4cc28f;
-}
-
+/* Base Reset */
 *,
 *::before,
 *::after {
-    box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--font-body);
-    line-height: 1.5;
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 75% 48% at 15% -8%, rgba(131, 215, 234, 0.22), transparent 62%),
+    radial-gradient(ellipse 55% 42% at 92% 4%, rgba(70, 136, 189, 0.1), transparent 58%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1.55;
 }
 
-h1, h2, h3, h4, p {
-    margin: 0;
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
 }
 
-button, input, select {
-    font: inherit;
-    color: inherit;
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  color: var(--ink);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
 }
 
 :focus-visible {
-    outline: 2px solid var(--brand);
-    outline-offset: 2px;
+  outline: 2px solid var(--cerulean);
+  outline-offset: 2px;
+}
+
+/* Custom Branded Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(70, 136, 189, 0.38) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(70, 136, 189, 0.34);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(48, 75, 142, 0.56);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation: none !important;
-        transition: none !important;
-    }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

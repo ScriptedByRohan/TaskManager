@@ -1,8 +1,13 @@
+
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import api from "../../api/axios";
 import useDebounce from "../../hooks/useDebounce";
 import { Link } from "react-router-dom";
+import illustration from "../../assets/auth-illustration1.png";
+
+const isImage = (name = "") =>
+  /\.(jpg|jpeg|png|webp)$/i.test(name);
 
 export default function Tasks() {
   const [filters, setFilters] = useState({
@@ -17,7 +22,6 @@ export default function Tasks() {
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
 
-  // Pagination states
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
 
@@ -25,6 +29,8 @@ export default function Tasks() {
 
   useEffect(() => {
     let ignore = false;
+
+    setLoading(true);
 
     api
       .get("/tasks/filter", {
@@ -41,7 +47,6 @@ export default function Tasks() {
         setPages(data.pages);
         setError("");
 
-        // Handle deletion of the last task on a page
         if (page > data.pages) {
           setPage(data.pages);
         }
@@ -58,17 +63,14 @@ export default function Tasks() {
     };
   }, [filters, query, version, page]);
 
-  // Filter changes
   const change = (e) => {
     setFilters({
       ...filters,
       [e.target.name]: e.target.value,
     });
-
     setPage(1);
   };
 
-  // API actions
   const runAction = async (request) => {
     try {
       await request();
@@ -78,7 +80,6 @@ export default function Tasks() {
     }
   };
 
-  // Delete task
   const remove = (id) => {
     if (window.confirm("Delete this task?")) {
       runAction(() => api.delete(`/tasks/${id}`));
@@ -86,17 +87,22 @@ export default function Tasks() {
   };
 
   return (
-    <>
-      <h1>My tasks</h1>
+    <section className="tasks-page">
+      <div className="tasks-heading">
+        <div>
+          <h1>My tasks</h1>
+          <p>Keep track of everything you need to get done.</p>
+        </div>
 
-      <p>
-        <Link to="/tasks/new">+ New task</Link>
-      </p>
+        <Link className="new-task-button" to="/tasks/new">
+          + New task
+        </Link>
+      </div>
 
       <div className="filters">
         <input
           type="search"
-          placeholder="Search tasks"
+          placeholder="Search tasks..."
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
@@ -125,9 +131,20 @@ export default function Tasks() {
       </div>
 
       {error && <p role="alert">{error}</p>}
-      {loading && <p>Loading...</p>}
+      {loading && <p>Loading tasks...</p>}
 
-      {!loading && !error && tasks.length === 0 && <p>No tasks match.</p>}
+      {!loading && !error && tasks.length === 0 && (
+        <div className="tasks-empty">
+          <img src = "https://i.pinimg.com/736x/53/3b/56/533b56bb33a45cf1427b9638abd5d025.jpg" alt="Task planning illustration" />
+          <div> 
+            <h3>No tasks found</h3>
+            <p>Your tasks will appear here once you   create them.</p>
+            <Link to="/tasks/new" className="new-task-button">
+              Create your first task
+            </Link>
+          </div>
+        </div>
+      )}
 
       <ul className="task-list">
         <AnimatePresence>
@@ -140,54 +157,82 @@ export default function Tasks() {
                 key={task._id}
                 layout
                 className={`task ${task.priority} ${done ? "done" : ""}`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, x: -20 }}
               >
-                <div>
+                <div className="task-main">
                   <h3>{task.title}</h3>
 
                   <p className={overdue ? "overdue" : ""}>
-                    {overdue && "Overdue: "}
-                    {new Date(task.dueAt).toLocaleString()}, {task.priority}{" "}
-                    priority
+                    {overdue && "Overdue · "}
+                    {new Date(task.dueAt).toLocaleString()} ·{" "}
+                    {task.priority} priority
                   </p>
 
-                  {task.attachments.length > 0 && (
-                    <p className="files">
-                      {task.attachments.map((a) => (
-                        <a
-                          key={a._id}
-                          href={`/api/tasks/${task._id}/attachments/${a._id}`}
-                        >
-                          📎 {a.originalName}
-                        </a>
-                      ))}
-                    </p>
+                  {task.attachments?.length > 0 && (
+                    <div className="task-attachments">
+                      {task.attachments.map((a) => {
+                        const image = isImage(a.originalName);
+                        const url = `/api/tasks/${task._id}/attachments/${a._id}`;
+
+                        return (
+                          <a
+                            key={a._id}
+                            className="task-attachment"
+                            href={url}
+                            target="_blank"
+                            rel="noreferrer"
+                            title={a.originalName}
+                          >
+                            {image ? (
+                              <img
+                                src={url}
+                                alt={a.originalName}
+                                loading="lazy"
+                              />
+                            ) : (
+                              <span className="task-file-icon">
+                                PDF
+                              </span>
+                            )}
+
+                            <span className="attachment-name">
+                              {a.originalName}
+                            </span>
+                          </a>
+                        );
+                      })}
+                    </div>
                   )}
                 </div>
 
-                {!done && (
-                  <button
-                    className="primary"
-                    onClick={() =>
-                      runAction(() => api.patch(`/tasks/${task._id}/complete`))
-                    }
-                  >
-                    Complete
+                <div className="task-actions">
+                  {!done && (
+                    <button
+                      className="primary"
+                      onClick={() =>
+                        runAction(() =>
+                          api.patch(`/tasks/${task._id}/complete`)
+                        )
+                      }
+                    >
+                      Complete
+                    </button>
+                  )}
+
+                  <Link to={`/tasks/${task._id}/edit`}>Edit</Link>
+
+                  <button onClick={() => remove(task._id)}>
+                    Delete
                   </button>
-                )}
-
-                <Link to={`/tasks/${task._id}/edit`}>Edit</Link>
-
-                <button onClick={() => remove(task._id)}>Delete</button>
+                </div>
               </motion.li>
             );
           })}
         </AnimatePresence>
       </ul>
 
-      {/* Pagination */}
       <div className="pager">
         <button
           disabled={page <= 1 || loading}
@@ -207,6 +252,6 @@ export default function Tasks() {
           Next
         </button>
       </div>
-    </>
+    </section>
   );
 }
